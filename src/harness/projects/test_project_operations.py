@@ -134,6 +134,7 @@ def test_apply_routes_maintenance_and_persists_check_authorization(
     assert "maintain-model" not in text
     assert "Lightweight follow-up checks follow the task authorization" in text
     assert "Before starting a listed task, read and follow the linked skill." in text
+    assert text.index("| When the user asks to… |") < text.index("| Operation | Project location |")
     assert "Compare with GitHub, push, open a PR" in text
     assert "publish a Hub dataset" in text
     assert "Explain the structure of a paper or codebase" in text
@@ -173,6 +174,9 @@ def test_project_mode_reads_central_originals_only_online(command, workspace):
     instructions = (project / "AGENTS.md").read_text()
     assert instructions.count(SEARCH_PARAGRAPH) == 1
     assert instructions.index(SEARCH_PARAGRAPH) < instructions.index("## Maintain this checkout")
+    assert "including read-only planning" in instructions
+    assert "open this project's maintenance guide and the matching skill before reading project files" in instructions
+    assert "For a walkthrough or diagram of this codebase" in instructions
     command("apply", "example")
     assert (project / "AGENTS.md").read_text() == instructions
     launcher = project / ".everresearch/maintain.py"
