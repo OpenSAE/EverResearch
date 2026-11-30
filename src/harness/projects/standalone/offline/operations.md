@@ -10,6 +10,8 @@ Use this guide when `.everresearch/mode.toml` sets `enabled = false`. Work from 
 
 ## Choose the skill from the request
 
+Before answering a human question, use the [eight-dimension answering guide](question-answering.md). When the question names a project, ground the answer in that project.
+
 Before starting a task in the table, open the named skill if available. Use the skill supplied by your agent, open `.agents/skills/<skill>/SKILL.md` when present in the project, or run `rh guide skill <skill>` and read the file it prints. A local EverResearch source checkout also has the skills under its own `.agents/skills/` directory. These are local lookups and work without changing the project’s maintenance mode.
 
 If no copy of a skill is available, continue local project work using the linked section and the project README. For a request that needs the named skill itself, report the missing skill. For a GitHub or Hugging Face publication or a marketplace submission through EverResearch, read the named skill before any remote write.

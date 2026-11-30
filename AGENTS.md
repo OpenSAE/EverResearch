@@ -6,6 +6,8 @@ This document describes the entire catalogue of ResearchHarness, when smart assi
 
 ## Choose the skill from the request
 
+Before answering a human question, use the [eight-dimension answering guide](.agents/skills/maintain-skill/references/question-answering.md). For a named project, read the actual project before answering.
+
 Before starting a task listed below, read and follow the linked skill. A request in ordinary language is enough to select it. The skill defines the workflow, required approvals, and completion checks. For a request with several actions, read the skills for the affected actions.
 
 | When the user asks to… | Read first |

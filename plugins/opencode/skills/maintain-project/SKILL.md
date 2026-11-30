@@ -36,6 +36,10 @@ Use for project connection, first inspection, whole-project maintenance, or work
 
 For a request within one component of a managed project, go straight to its skill. Use `maintain-dataset` for data, `maintain-model` for models, `maintain-task` for tasks, `maintain-conf` for settings, `maintain-experiment` for runs, `maintain-base` for shared execution, and `maintain-optional` for standalone scripts, tests, and documentation.
 
+## Answer a human question
+
+Open the [eight-dimension answering guide](../maintain-skill/references/question-answering.md) before answering. If your agent stages one skill at a time, open `maintain-skill` to get the guide. Read the actual project when the question names one.
+
 ## Uninstall a project
 
 For a request to uninstall, disconnect, or clean up a project installation, follow [Project uninstallation](references/uninstallation.md). It defines how to trace ownership, remove the connection and project-only files, preserve other users' resources, and verify the result. An explicit uninstall request selects this workflow before any setup or project-wide repair.

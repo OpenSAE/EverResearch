@@ -1,6 +1,6 @@
 ---
 name: maintain-skill
-description: Test whether EverResearch can independently maintain supplied research projects. Run routine adoption by default, improve EverResearch against a confirmed goal, or follow an explicit request to record or analyze a conversation or run a skills exam.
+description: Use the eight-dimension guide to answer human questions. Also test whether EverResearch can independently maintain supplied research projects, improve it against a confirmed goal, review maintenance conversations, or run a skills exam.
 ---
 
 # Assessment and maintenance skills
@@ -45,6 +45,10 @@ When invoked with **分析**, open the selected conversation log and audit how t
 When the user responds, use only the findings and corrections they authorize as the basis for changes. Improve the relevant skill rules so they cover other projects and comparable cases. A repair may change one skill file or several skills and their companion files. By default, show the changed locations and what each change is expected to catch after editing and before the independent test. The user can turn off this preview with `preview_after_edit=false`. A preview is a review point. If the user has already authorized the test, continue after showing it unless they have asked to review first.
 
 Follow [Conversation logs and independent review](references/conversation-review.md) for the exact log format, audit output, feedback handling, and test handoff. The reference applies to the 记录 and 分析 entry points and to follow-up skill changes based on those logs.
+
+## Answer a human question
+
+Use the [eight-dimension answering guide](references/question-answering.md) before answering. For a named project, read enough of the actual project to ground the answer. Show the eight judgments, the brief basis for the answer, and the answer itself in the user’s language.
 
 ## Evaluate maintenance plans with project questions
 
