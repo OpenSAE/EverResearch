@@ -326,7 +326,7 @@ def build_plugins(output, work, version, skills, source, wheel):
         "README.md": platform_readme(source, "openclaw", version),
     }
     archive(output / f"{name}-{version}-openclaw-plugin.zip", {**openclaw, **shared_wheel})
-    bundle_name = "@opensae/ever-research-dsh"
+    bundle_name = "ever-research-dsh"
     dsh = {
         **members,
         "package.json": json_bytes({
@@ -384,7 +384,7 @@ def build_npm(temporary, output, version, wheel, source):
     (npm / "rh.py").write_bytes(source[PLUGIN_RUNNER])
     (npm / "LICENSE").write_bytes(source["LICENSE"])
     (npm / "package.json").write_bytes(json_bytes({
-        "name": "@opensae/ever-research", "version": version,
+        "name": "ever-research", "version": version,
         "description": "Install EverResearch tools and project skills",
         "bin": {"ever-research": "install.mjs"},
         "engines": {"node": ">=18"}, "license": "Apache-2.0",

@@ -19,8 +19,8 @@ uv run rh utils release --source . --output ./build-ever-research
 python build-ever-research/verify.py build-ever-research
 ```
 
-The build produces the `ever-research` Python wheel, `@opensae/ever-research` npm
-installer, DeepSeek npm bundle, separate host ZIPs, a GitHub marketplace archive,
+The build produces the `ever-research` Python wheel, the `ever-research` npm
+installer, the optional `ever-research-dsh` npm bundle, separate host ZIPs, a GitHub marketplace archive,
 the BirdStudy example, checksums and an inventory. Each host receives its own
 installation guide. Verify the pack's files against `SHA256SUMS`.
 
@@ -43,6 +43,22 @@ checksums. Link the installer guides to the same version only after its assets
 are public. Keep Release assets referenced by supported plugins available.
 Previously installed 0.2.3 plugins still use the compatibility wheel at its
 original URL under plugins/installer/.
+
+## Publish to the npm registry
+
+Choose the registry packages in the release plan. The general installer is
+`ever-research`. DeepSeek Harness users can choose `ever-research-dsh`, which
+installs the DeepSeek plugin instead of the general installer. Both tarballs
+come from the same source commit and use the EverResearch release version.
+
+Check the package names, ownership, and exact version in npm before uploading.
+Stage each selected tarball with `npm stage publish <tarball> --access public`
+and record its stage ID and digest. The maintainer approves each selected
+package in npm's Staged Packages page with 2FA. Approval and availability are
+tracked per package. Verify the exact version and tarball digest through the public
+registry before announcing an npm install command. The DeepSeek Harness tarball
+on GitHub Releases supports installation while its npm publication is pending.
+Keep previously published Release attachment URLs and checksums intact.
 
 ## Verify a project
 

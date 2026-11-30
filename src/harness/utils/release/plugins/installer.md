@@ -20,7 +20,7 @@ Use `uv tool uninstall ever-research` to remove the uv installation.
 From a project directory, install the CLI and skills together from the npm archive:
 
 ```sh
-npm exec --yes --package=@DOWNLOAD@/opensae-ever-research-@VERSION@.tgz -- ever-research
+npm exec --yes --package=@DOWNLOAD@/ever-research-@VERSION@.tgz -- ever-research
 ```
 
 Node.js 18 or newer is required for this installer. It defaults to the current

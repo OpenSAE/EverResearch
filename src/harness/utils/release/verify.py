@@ -93,8 +93,17 @@ def verify_plugins(release, wheel, work):
                     archive.extractall(destination)
     if len(readmes) != len(PLUGIN_ENTRIES):
         raise ValueError("Each plugin format must have its own README")
-    with tarfile.open(release / f"opensae-ever-research-dsh-{version}.tgz") as archive:
+    with tarfile.open(release / f"ever-research-{version}.tgz") as archive:
         manifest = json.load(archive.extractfile("package/package.json"))
+        if (manifest.get("name"), manifest.get("version")) != ("ever-research", version):
+            raise ValueError("Unexpected npm installer name or version")
+        with archive.extractfile(f"package/{wheel.name}") as bundled:
+            if bundled.read() != wheel_data:
+                raise ValueError("npm installer wheel differs from the release wheel")
+    with tarfile.open(release / f"ever-research-dsh-{version}.tgz") as archive:
+        manifest = json.load(archive.extractfile("package/package.json"))
+        if (manifest.get("name"), manifest.get("version")) != ("ever-research-dsh", version):
+            raise ValueError("Unexpected DeepSeek Harness package name or version")
         if "bundle" not in manifest.get("dsh", {}):
             raise ValueError("Missing DeepSeek Harness bundle manifest")
         actual = {entry.name.removeprefix("package/"): archive.extractfile(entry).read()
