@@ -40,6 +40,8 @@ LEGACY_MARKER = re.compile(r"(?m)^<!-- (/?)researchharness:(projects|mode|search
 SEARCH_GUIDANCE = '## Locate projects and files\n\nStart with known registrations and explicit paths when locating a project, command, or configuration. When you need a broader search, list the immediate directories first and pick specific paths. Limit routine recursive searches to active source material. Search local workspace output, historical snapshots, experiment results, or caches by explicitly naming the required files or directories and limiting the output.'
 PROJECT_DIRECTORY = ".everresearch"
 LEGACY_PROJECT_DIRECTORY = ".researchharness"
+QUESTION_GUIDE = "maintain-skill/references/question-answering.md"
+OFFLINE_QUESTION_GUIDE = "offline/question-answering.md"
 LOCAL_SETUP_IGNORE = (
     "/.everresearch/mode.toml", "/.everresearch/maintain.py",
     "/.everresearch/offline/", "/.everresearch/online/",
@@ -263,6 +265,13 @@ Run `rh projects resources {project_id}` to see the Python interpreter and data 
     notes = harness.project_record(project_id) / "README.md"
     notes_path = relative_or_absolute(notes, guide.parent)
     workflow = maintenance_guidance(skill_path, operations_path, desired, value["lightweight_checks"])
+    answering = ""
+    if "maintain-skill" in desired and (harness.root / ".agents/skills" / QUESTION_GUIDE).is_file():
+        question_guide = skill_path / QUESTION_GUIDE
+        answering = (
+            "\n\nBefore answering a human question, use the "
+            f"[eight-dimension answering guide](<{question_guide.as_posix()}>)."
+        )
     resource_permission = ""
     if value.get("precheck_downloads"):
         resource_permission = (
@@ -284,7 +293,7 @@ Provides shared maintenance guidance and checks for the registered project `{pro
 
 Use this guide in online mode. Follow the project's README for installation, configuration, and public commands. Use the requested scope for changes and verification.
 
-Run `rh projects resources {project_id}` to see the Python interpreter and data paths bound on this machine. Project-specific maintenance notes, when available, are at `{notes_path}`. The skill links below open the shared instructions.{resource_permission}{workflow}
+Run `rh projects resources {project_id}` to see the Python interpreter and data paths bound on this machine. Project-specific maintenance notes, when available, are at `{notes_path}`. The skill links below open the shared instructions.{answering}{resource_permission}{workflow}
 {END}"""
 
 
@@ -413,7 +422,15 @@ def setup_maintenance(harness, source, *, online=False):
     writing_mode = not (directory / "mode.toml").is_file()
     agent = root / "AGENTS.md"
     ignore = root / ".gitignore"
-    files = ("maintain.py", "offline/check.py", "offline/operations.md")
+    question_guide = harness.root / ".agents/skills" / QUESTION_GUIDE
+    if not question_guide.is_file():
+        question_guide = load_harness().root / ".agents/skills" / QUESTION_GUIDE
+    files = {
+        "maintain.py": bundle / "maintain.py",
+        "offline/check.py": bundle / "offline/check.py",
+        "offline/operations.md": bundle / "offline/operations.md",
+        OFFLINE_QUESTION_GUIDE: question_guide,
+    }
     for path in (directory / "offline", directory / "online", agent, ignore,
                  *(directory / name for name in files)):
         if path.is_symlink() or not path.resolve().is_relative_to(root):
@@ -441,11 +458,15 @@ def setup_maintenance(harness, source, *, online=False):
 
     created = {}
     preserved = []
-    for name in files:
+    for name, source in files.items():
         path = directory / name
+        contents = source.read_bytes()
         if path.exists():
             if not path.is_file():
                 raise ProjectError(f"Maintenance of entrance requires normal files:{path}")
+            current = path.read_bytes()
+            if current == contents:
+                continue
             # Upgrade copies of previous bundled files while preserving project edits.
             bundled_digests = {
                 "maintain.py": {
@@ -456,16 +477,17 @@ def setup_maintenance(harness, source, *, online=False):
                     "56497b92162da21ff1d985eb104bfa42a48e52e7863c7773b123df0dbbee726c",
                 },
                 "offline/operations.md": {
+                    "16145b5108efe7f23a54407d9bbdfeb7cf7e3838a22df5bda8501bbf0d186ce9",
                     "38e71052fe8ec2ddf3644799129814bb28f0db6d39e3f230b1df0e95d1eca769",
                 },
                 "offline/check.py": {
                     "368ddb3cd5ddd6c80ee3cf523227f3f7c06f6cc486f7cf4d97bd7c516cade9b3",
                 },
             }
-            if sha256(path.read_bytes()).hexdigest() not in bundled_digests.get(name, ()):
+            if sha256(current).hexdigest() not in bundled_digests.get(name, ()):
                 preserved.append(name)
                 continue
-        created[path] = (bundle / name).read_bytes()
+        created[path] = contents
     ignore_text = ignore.read_text(encoding="utf-8") if ignore.exists() else ""
     missing_ignore = [rule for rule in (*LOCAL_SETUP_IGNORE, BACKUP_IGNORE, BACKUP_LOCK_IGNORE)
                       if rule not in ignore_text.splitlines()]

@@ -74,7 +74,7 @@
   {
     "id": "maintain-skill",
     "name": "maintain-skill",
-    "description": "Test whether EverResearch can independently maintain supplied research projects. Run routine adoption by default, improve EverResearch against a confirmed goal, or follow an explicit request to record or analyze a conversation or run a skills exam.",
+    "description": "Use the eight-dimension guide to answer human questions. Also test whether EverResearch can independently maintain supplied research projects, improve it against a confirmed goal, review maintenance conversations, or run a skills exam.",
     "path": "./skills/maintain-skill/SKILL.md"
   },
   {
