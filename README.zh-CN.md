@@ -26,7 +26,7 @@ EverResearch 让你的 AI 代理理解和维护科研项目。它能自动整理
 **终端。** 使用 Python 3.11–3.13，从 GitHub Releases 安装公开的 wheel。
 
 ```sh
-uv tool install --upgrade https://github.com/OpenSAE/EverResearch/releases/download/v0.3.1/ever_research-0.3.1-py3-none-any.whl
+uv tool install --upgrade https://github.com/OpenSAE/EverResearch/releases/download/v0.3.2/ever_research-0.3.2-py3-none-any.whl
 rh --version
 rh doctor
 ```

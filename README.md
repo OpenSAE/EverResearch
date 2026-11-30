@@ -37,7 +37,7 @@ EverResearch gives your AI agent the tools to understand and maintain a research
 **Terminal.** Install the published wheel from GitHub Releases with Python 3.11–3.13.
 
 ```bash
-uv tool install --upgrade https://github.com/OpenSAE/EverResearch/releases/download/v0.3.1/ever_research-0.3.1-py3-none-any.whl
+uv tool install --upgrade https://github.com/OpenSAE/EverResearch/releases/download/v0.3.2/ever_research-0.3.2-py3-none-any.whl
 rh --version
 rh doctor
 ```

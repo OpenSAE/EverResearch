@@ -2,7 +2,10 @@
 
 This file records user-facing changes to EverResearch. See [GitHub Releases](https://github.com/OpenSAE/EverResearch/releases) for published installers and checksums.
 
-## Unreleased
+## 0.3.2
+
+- Add the eight-dimension answering guide to project maintenance and agent plugins.
+- Put the request-to-skill table first in the maintenance guide.
 
 - Keep terminal and plugin project checks on the runtime selected during connection.
 - Set up projects in `.everresearch/` and retain support for previously selected modes.
