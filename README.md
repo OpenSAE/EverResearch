@@ -13,9 +13,24 @@
 
 </div>
 
-EverResearch gives your AI agent the tools to understand and maintain a research project. It automatically organizes your code for reuse and keeps it organized, so you can spend more time exploring research ideas.
+**A research harness that turns AI agents into long-term research collaborators.**
+
+EverResearch enables your AI agents to understand, organize, extend, verify, and continuously maintain scientific research projects. It makes your models, datasets, experimental pipelines, results, and scientific knowledge reusable as your research evolves.
+
+Spend less time managing research and more time making discoveries.
 
 ![EverResearch organizes a research project into reusable components](src/assets/pictures/banner.png)
+
+## Highlights
+
+- **Automatic project maintenance.** Turn existing research repositories into organized, reusable projects and keep them organized as your research evolves.
+- **Verified research workflows.** Check project integrity, trace dependencies, and validate models, datasets, and tasks through real execution.
+- **Continuous research accumulation.** Reuse models, datasets, configurations, experimental results, and scientific knowledge across research iterations.
+- **Interactive research understanding.** Explore the scientific logic of papers and the implementation structure of codebases through interactive maps.
+- **Cross-agent compatibility.** Use the same research workflows across Codex, Claude, Cursor, Gemini, DeepSeek, and other supported agents.
+- **Local and flexible.** Work with your existing repositories, environments, and computing resources, with both online and standalone offline maintenance.
+
+**15 research skills · 9 agent integrations · 20 tested research project templates**
 
 <a id="install"></a>
 
@@ -44,13 +59,17 @@ rh doctor
 
 Offline installers are available on [GitHub Releases](https://github.com/OpenSAE/EverResearch/releases/latest).
 
-### Three workflows to try
+### What you can ask your agent to do
 
 | Goal | Ask your agent | What you get |
 | --- | --- | --- |
-| Adopt a project | “Plan how to organize this project. Ask before editing.” | Proposed moves and checks. |
-| Add a dataset or model | “Add this dataset or model to my training pipeline.” | A reusable component and its configuration. |
-| Reproduce an experiment | “Rerun the baseline from its saved config and compare results.” | A new run and a metrics comparison. |
+| Adopt a project | “Organize this research repository and verify that its existing workflows still work.” | An organized and validated research project. |
+| Extend your research | “Add this dataset or model to my existing evaluation pipeline.” | Reusable components and configurations. |
+| Maintain your code | “Find duplicated implementations and consolidate them into reusable components.” | Cleaner code with verified execution paths. |
+| Reproduce an experiment | “Rerun the baseline from its saved configuration and compare the results.” | A new run and a metrics comparison. |
+| Understand your project | “Explain how the model, dataset, and evaluation pipeline work together.” | A project-grounded explanation. |
+| Understand a paper | “Generate an interactive map of this paper's methodology and key findings.” | An interactive scientific structure map. |
+| Accumulate knowledge | “Preserve the useful insights from these experiments for future research.” | Organized and reusable research knowledge. |
 
 Run `rh projects project check ./MyProject --onboarding` for a read-only preview. Scripts and CI can use `--strict` for pass/fail or `--json` for machine-readable results.
 
@@ -62,18 +81,20 @@ Run the project's original commands after reorganizing it.
 
 ## Features
 
-Research is a continuous process. New experiments build on old results, models evolve, and research code needs to remain understandable to both humans and AI agents.
+Research is a continuous process. New experiments build on previous discoveries, models evolve, and research projects accumulate both code and knowledge.
 
-EverResearch helps you maintain that continuity across the research project.
+EverResearch helps AI agents maintain that continuity across the entire research lifecycle.
 
 | Capability&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; | What you can do |
 | --- | --- |
-| **Project&nbsp;Management** | Start a new scientific project or reorganize existing research code around clear component responsibilities. |
-| **Component&nbsp;Management** | Add datasets, preprocessing pipelines, model variants, and weights while keeping them reusable across experiments. |
-| **Experiment&nbsp;Management** | Connect configurations, execution commands, results, and artifacts so previous experiments can be revisited. |
-| **Code&nbsp;Maintenance** | Let your agent understand component relationships, make coordinated changes, and preserve working entry points. |
-| **Structure&nbsp;Mapping** | Explore scientific papers and code repositories through interactive structure maps. |
-| **Knowledge&nbsp;Management** | Organize reusable scientific knowledge, research notes, and insights for future work. |
+| **Project&nbsp;Management** | Automatically understand, organize, and continuously maintain new or existing research projects. |
+| **Component&nbsp;Management** | Integrate datasets, preprocessing pipelines, model variants, and weights as reusable research components. |
+| **Experiment&nbsp;Management** | Connect configurations, execution commands, results, and artifacts to reproduce and extend previous experiments. |
+| **Code&nbsp;Maintenance** | Trace component dependencies, consolidate reusable implementations, and make coordinated changes across the project. |
+| **Workflow&nbsp;Verification** | Validate project structure, execution entry points, and representative workflows using real models and datasets. |
+| **Structure&nbsp;Mapping** | Transform scientific papers and complex codebases into interactive maps of methods, evidence, and component relationships. |
+| **Knowledge&nbsp;Management** | Accumulate scientific knowledge, research notes, and reusable insights across research iterations. |
+| **Human-AI&nbsp;Collaboration** | Help agents understand research questions in context, explain scientific and engineering decisions, and communicate the evidence behind their answers. |
 | **GitHub&nbsp;Publishing** | Prepare project releases and publish updates to GitHub repositories. |
 | **Hugging&nbsp;Face** | Download and publish datasets, and manage Spaces using your Hugging Face account. |
 
@@ -157,8 +178,7 @@ EverResearch is designed to organize most open-source AI projects. We tested it 
 
 For a full training example, download BirdStudy from [GitHub Releases](https://github.com/OpenSAE/EverResearch/releases/latest) or browse its [CUB-200 template](src/harness/projects/templates/cub/).
 
-<details>
-<summary><b>SAM2 before and after</b></summary>
+### SAM2 before and after
 
 Selected top-level paths from [upstream SAM2](https://github.com/facebookresearch/sam2) and the [organized template](src/harness/projects/templates/sam2/).
 
@@ -173,7 +193,9 @@ notebooks/              scripts/      Standalone tools
                         third_party/  Upstream implementation
 ```
 
-</details>
+### ExtractStructure example
+
+![ExtractStructure map of the Attention Is All You Need paper](.agents/skills/extract-structure/assets/screenshots/attention-paper-structure.png)
 
 ## Roadmap
 
