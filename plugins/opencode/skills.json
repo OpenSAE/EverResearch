@@ -68,7 +68,7 @@
   {
     "id": "maintain-project",
     "name": "maintain-project",
-    "description": "Connect, maintain, and verify research projects. Use for general requests to handle a project with EverResearch, first-time project setup, project-wide repairs, and changes spanning multiple components.",
+    "description": "Connect, maintain, verify, or uninstall EverResearch for a research project. Use for project setup, removal, project-wide repairs, and changes spanning multiple components.",
     "path": "./skills/maintain-project/SKILL.md"
   },
   {

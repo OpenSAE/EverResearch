@@ -22,7 +22,7 @@ For an extracted copy of this folder, start Claude Code with
 `claude --plugin-dir ./claude-plugin`.
 
 **Claude web and Cowork.** Open **Customize → Plugins** and upload the
-[Claude plugin ZIP](https://github.com/OpenSAE/EverResearch/releases/download/v0.3.1/ever-research-0.3.1-claude-plugin.zip)
+[Claude plugin ZIP](https://github.com/OpenSAE/EverResearch/releases/download/v0.3.2/ever-research-0.3.2-claude-plugin.zip)
 where custom uploads are available. In web chat, add the project files to the
 conversation and enable file creation and code execution where available.
 In Cowork, give the task access to the project folder. The plugin includes a
@@ -63,7 +63,3 @@ contacts Hugging Face for requested downloads, uploads, or Space operations.
 
 For the project layout, install options, and issue tracking, open the
 [EverResearch repository](https://github.com/OpenSAE/EverResearch).
-
-## Runtime compatibility
-
-The repository skills are synchronized with EverResearch source. This distribution's launcher uses the published EverResearch 0.3.1 wheel. For source workflows that require the `.everresearch/` setup or a source-only command, use the CLI from the corresponding [EverResearch source checkout](https://github.com/OpenSAE/EverResearch/commit/9b036cb2109788a8545724a03c313502d255d187). Use the project's existing maintenance entry point when working with the published runtime.

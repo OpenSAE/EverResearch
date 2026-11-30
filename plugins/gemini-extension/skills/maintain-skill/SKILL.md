@@ -3,10 +3,6 @@ name: maintain-skill
 description: Use the eight-dimension guide to answer human questions. Also test whether EverResearch can independently maintain supplied research projects, improve it against a confirmed goal, review maintenance conversations, or run a skills exam.
 ---
 
-## Runtime compatibility
-
-The repository skills are synchronized with EverResearch source. This distribution's launcher uses the published EverResearch 0.3.1 wheel. For source workflows that require the `.everresearch/` setup or a source-only command, use the CLI from the corresponding [EverResearch source checkout](https://github.com/OpenSAE/EverResearch/commit/9b036cb2109788a8545724a03c313502d255d187). Use the project's existing maintenance entry point when working with the published runtime.
-
 # Assessment and maintenance skills
 
 ## Run the EverResearch CLI

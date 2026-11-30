@@ -12,7 +12,7 @@ Use these steps for projects you can access from this environment.
 
 Open Settings and find Plugins in Customize. Import the `plugins/cursor-plugin`
 folder from the [EverResearch repository](https://github.com/OpenSAE/EverResearch), or extract the
-[Cursor plugin ZIP](https://github.com/OpenSAE/EverResearch/releases/download/v0.3.1/ever-research-0.3.1-cursor-plugin.zip) and
+[Cursor plugin ZIP](https://github.com/OpenSAE/EverResearch/releases/download/v0.3.2/ever-research-0.3.2-cursor-plugin.zip) and
 import the extracted directory. For a team marketplace, select the repository
 and its root Cursor marketplace manifest in the team settings.
 
@@ -49,7 +49,3 @@ contacts Hugging Face for requested downloads, uploads, or Space operations.
 
 For the project layout, install options, and issue tracking, open the
 [EverResearch repository](https://github.com/OpenSAE/EverResearch).
-
-## Runtime compatibility
-
-The repository skills are synchronized with EverResearch source. This distribution's launcher uses the published EverResearch 0.3.1 wheel. For source workflows that require the `.everresearch/` setup or a source-only command, use the CLI from the corresponding [EverResearch source checkout](https://github.com/OpenSAE/EverResearch/commit/9b036cb2109788a8545724a03c313502d255d187). Use the project's existing maintenance entry point when working with the published runtime.

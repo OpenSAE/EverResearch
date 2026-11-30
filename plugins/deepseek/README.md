@@ -15,13 +15,13 @@ Harness profile. This command supplies both the compatible DSH CLI and its
 package manager.
 
 ```sh
-npx --yes --package=pnpm --package=@deepseek-ai/dsh@0.2.2-rc.5 -- dsh plugin --profile YOUR_PROFILE add https://github.com/OpenSAE/EverResearch/releases/download/v0.3.1/opensae-ever-research-dsh-0.3.1.tgz
+npx --yes --package=pnpm --package=@deepseek-ai/dsh@0.2.2-rc.5 -- dsh plugin --profile YOUR_PROFILE add https://github.com/OpenSAE/EverResearch/releases/download/v0.3.2/opensae-ever-research-dsh-0.3.2.tgz
 ```
 
 If you already use DSH and have `pnpm` on your PATH, run the same command
 starting at `dsh plugin`. To install from a file, download
-[the bundle](https://github.com/OpenSAE/EverResearch/releases/download/v0.3.1/opensae-ever-research-dsh-0.3.1.tgz) and use
-`file:/absolute/path/to/opensae-ever-research-dsh-0.3.1.tgz` in place of
+[the bundle](https://github.com/OpenSAE/EverResearch/releases/download/v0.3.2/opensae-ever-research-dsh-0.3.2.tgz) and use
+`file:/absolute/path/to/opensae-ever-research-dsh-0.3.2.tgz` in place of
 the URL. Review any package approval prompt before continuing.
 
 Start your agent with the same profile and ask it for a research project
@@ -57,7 +57,3 @@ contacts Hugging Face for requested downloads, uploads, or Space operations.
 
 For the project layout, install options, and issue tracking, open the
 [EverResearch repository](https://github.com/OpenSAE/EverResearch).
-
-## Runtime compatibility
-
-The repository skills are synchronized with EverResearch source. This distribution's launcher uses the published EverResearch 0.3.1 wheel. For source workflows that require the `.everresearch/` setup or a source-only command, use the CLI from the corresponding [EverResearch source checkout](https://github.com/OpenSAE/EverResearch/commit/9b036cb2109788a8545724a03c313502d255d187). Use the project's existing maintenance entry point when working with the published runtime.

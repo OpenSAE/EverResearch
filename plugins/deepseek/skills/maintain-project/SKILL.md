@@ -3,10 +3,6 @@ name: maintain-project
 description: Connect, maintain, verify, or uninstall EverResearch for a research project. Use for project setup, removal, project-wide repairs, and changes spanning multiple components.
 ---
 
-## Runtime compatibility
-
-The repository skills are synchronized with EverResearch source. This distribution's launcher uses the published EverResearch 0.3.1 wheel. For source workflows that require the `.everresearch/` setup or a source-only command, use the CLI from the corresponding [EverResearch source checkout](https://github.com/OpenSAE/EverResearch/commit/9b036cb2109788a8545724a03c313502d255d187). Use the project's existing maintenance entry point when working with the published runtime.
-
 # Maintain a scientific project
 
 ## Run the EverResearch CLI
