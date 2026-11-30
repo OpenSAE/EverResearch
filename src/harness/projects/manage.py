@@ -193,23 +193,11 @@ def maintenance_guidance(skill_path, operations_path, desired, lightweight_check
     lines = [
         "### Daily maintenance and lightweight checks",
         "",
-        "Before starting a listed task, read and follow the linked skill. Use the normal project command "
-        "and the operations manual to locate the affected files. For requests with multiple actions, "
-        "read the skills for the affected actions.",
-        "",
-        "| Operation | Project location |",
-        "| --- | --- |",
-        *(f"| [{action}](<{operations_path.as_posix()}#{section}>) | {destination} |"
-          for action, section, destination in PROJECT_ACTIONS),
+        "Before starting a listed task, read and follow the linked skill. Choose from the user's "
+        "intent, including for read-only planning. Use the normal project command and the operations "
+        "manual to locate files after opening the skill. For requests with several actions, read "
+        "the skills for the affected actions.",
     ]
-    if "maintain-project" in desired:
-        development = skill_path / "maintain-project/references/coordination.md"
-        lines.extend((
-            "",
-            f"For whole-project maintenance, follow the [development path](<{development.as_posix()}#verify-the-development-path>) "
-            "to verify setup instructions, the contribution environment, new component discovery, and automatic checks. "
-            "Use EverResearch and `.everresearch/` in the project’s active setup documentation.",
-        ))
     rows = [
         f"| {purpose} | [`{name}`]({(skill_path / name / 'SKILL.md').as_posix()}) |"
         for name, purpose in MAINTENANCE_SKILLS.items()
@@ -219,8 +207,22 @@ def maintenance_guidance(skill_path, operations_path, desired, lightweight_check
         f"| Additional project skill | [`{name}`]({(skill_path / name / 'SKILL.md').as_posix()}) |"
         for name in sorted(desired.keys() - MAINTENANCE_SKILLS.keys())
     )
-    if rows:
-        lines.extend(("", "| When the user asks to… | Read first |", "| --- | --- |", *rows))
+    lines.extend(("", "| When the user asks to… | Read first |", "| --- | --- |", *rows))
+    lines.extend((
+        "",
+        "| Operation | Project location |",
+        "| --- | --- |",
+        *(f"| [{action}](<{operations_path.as_posix()}#{section}>) | {destination} |"
+          for action, section, destination in PROJECT_ACTIONS),
+    ))
+    if "maintain-project" in desired:
+        development = skill_path / "maintain-project/references/coordination.md"
+        lines.extend((
+            "",
+            f"For whole-project maintenance, follow the [development path](<{development.as_posix()}#verify-the-development-path>) "
+            "to verify setup instructions, the contribution environment, new component discovery, and automatic checks. "
+            "Use EverResearch and `.everresearch/` in the project’s active setup documentation.",
+        ))
     if lightweight_checks:
         lines.extend((
             "",
