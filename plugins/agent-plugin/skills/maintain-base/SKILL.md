@@ -38,6 +38,14 @@ From Item `AGENTS.md`,README Follow the command to the source of the configurati
 
 [Base level operating options](references/procedures.md)Description of who calls, under what conditions, and the order of implementation and conditions of completion when new, modified and removed.
 
+## Choose the shared runtime procedure
+
+| Change or symptom | Follow | Verify |
+| --- | --- | --- |
+| Add, change, or remove a shared command, dispatch, resource selection, or result interface | [Add](references/procedures.md#increase), [modify](references/procedures.md#modify), or [remove](references/procedures.md#remove) | Trace the public invocation through configuration and dispatch to the real consumer. |
+| The public command misses its configuration or fails before reaching its component | [Trace the entry-point error](#cannot-find-configuration-or-error-position-at-public-entry-point) | Identify where the effective configuration or error originates. |
+| A supported command or import depends on a path that conflicts with project layout | [Migrate public entry points](references/procedures.md#migrate-public-entry-points) | Verify the replacement command, affected callers, and results access. |
+
 ## Check project maintenance before editing
 
 Before applying EverResearch rules to project edits, check the project's maintenance status with
@@ -87,3 +95,7 @@ The changes are recorded in the project-by-project project file.
 Write the parameters, selection of components, distribution and output by the public entry point. Multi-option sharing mechanisms focus on explaining the mechanisms, each with how the options change their operation, when they take effect, and what results they produce.
 
 Readers at the base level should see where the configuration enters, how the components are selected and where the results are read on the current page.
+
+## Environment and recovery responsibilities
+
+Use maintain-env for runtime and resource selection. Propagate the selected interpreter to child processes and verify the actual executable, device, inputs and output paths through the project entry point.

@@ -32,6 +32,13 @@ GitHub releases configurations that are placed according to the maintenance mode
 - **Bring the active part to the daily use..** If you have a continuing use, you will enter the entry, maintenance location and description that is actually in use in the project. `results/<run ID>/`.Upon completion of one-time clean-up, preserve evidence for actual use and dispose of temporary material as authorized.
 - **Connect functional review as required.** `maintain-code` This applies to the review of assigned source codes and directories to form a determination of retention, access, replacement or removal by means of physical use, call relationships and core functional checks. Tests are the closest part of the interface. The review determines the real scenes and determinations, and the skills make the checks available, operate and access the formal tests by value. Independent scripts and external source codes are the subject of direct review, the skills are the entry, call and asset maintenance..
 
+## Deliver project files
+
+1. Confirm the root of the project that owns the file. If an existing file meets the request, link directly to it using its absolute project path. A request for a download link authorizes sharing the existing file.
+2. For a new export, delivery copy, or download bundle, use the responsible `scripts/` directory if the project layout accepts the file type there. Otherwise use the relevant `assets/` folder. Apply this to bundles assembled from existing run files, including when every file comes from the same run. Reserve the experiment's reports and artifacts folders for files written by the run itself. Keep existing originals in place.
+3. Resolve the destination and its parent directories before creating folders, writing, copying, or running an exporter. Use a location whose resolved path is inside the project root, including when an output path goes through a symbolic link. Use a location outside the project only when the user explicitly requests it. A request to make a file downloadable leaves the project destination in effect.
+4. When a delivery creates a new asset group, add its `README.md` with the contents and source files. Before replying, verify that each absolute link opens the requested file at the checked path.
+
 ## Independent Script
 
 The typical duties include batch collation, cross-result aggregation, export and manual operations.

@@ -30,9 +30,19 @@ Keep dataset sources, labels, splits, presets, and caches consistent with what t
 
 Use this skill to add a dataset, source, or preset, change how a dataset is read or prepared, or remove dataset support. Identify the selected dataset, the tasks that use it, and the intended change. Start at the project's documented entry point and trace a representative sample from task selection back to its source and preparation.
 
+When planning a label or subset change, preserve the unit of grouping, define the behavior on empty selections, and trace affected prechecks and per-class measures. Include the purpose of split boundaries when documenting them.
+
 For removals, check all users of the dataset or preset and verify the remaining selections. Preserve original inputs, shared caches, and historical results according to the project's requirements.
 
 The [dataset procedures](references/procedures.md) explain file ownership, changes, and [acceptance with authentic data](references/procedures.md#accept-every-supported-dataset).
+
+## Choose the dataset procedure
+
+| Requested outcome | Follow | Verify |
+| --- | --- | --- |
+| Add, change, or remove a dataset, loader, preprocessing implementation, or split | [Add](references/procedures.md#increase), [modify](references/procedures.md#modify), or [remove](references/procedures.md#remove) | The real loader reads the intended source and returns the expected samples, labels, or splits. |
+| Keep reusable inputs produced by preprocessing | [Place preprocessed inputs under assets](#place-preprocessed-inputs-under-assets) | The project can identify and read the prepared version from its intended location. |
+| Selected data and loaded samples or caches disagree | [Trace dataset mismatches](#samples-labels-partitions-or-caches-do-not-match-configuration) | Follow the configured dataset through selection, loader, and cache use. |
 
 ## Check project maintenance before editing
 

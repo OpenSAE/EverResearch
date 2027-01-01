@@ -32,6 +32,15 @@ Use this skill to add a model family or variant, change its architecture, inputs
 
 The [model procedures](references/procedures.md) cover model families, historical weights, and [acceptance with the expected checkpoints](references/procedures.md#accept-every-supported-model-variant).
 
+For model parameter validators, enforce the runtime type and domain before arithmetic. An integer dimension excludes booleans and floats, including integral-valued floats. Check positivity, compatibility between dimensions and the boundary cases. Describe these checks in source review when execution is outside scope.
+
+## Choose the model procedure
+
+| Requested outcome | Follow | Verify |
+| --- | --- | --- |
+| Add, change, or remove a model, variant, or weight source | [Add](references/procedures.md#increase), [modify](references/procedures.md#modify), or [remove](references/procedures.md#remove) | Run the applicable checks with the expected checkpoint and task interface. |
+| Selected model, weights, or task output disagree | [Trace model mismatches](#variable-weight-or-task-output-does-not-match-the-selected-model) | Follow selection, construction, weight loading, and the task's actual input and output. |
+
 ## Check project maintenance before editing
 
 Before applying EverResearch rules to project edits, check the project's maintenance status with
