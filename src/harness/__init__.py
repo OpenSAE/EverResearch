@@ -1,7 +1,4 @@
-"""Provision ResearchHarness Workspace entrance and type of project error.
-
-For central project access and tool call.
-"""
+"""Expose the EverResearch workspace context and project errors."""
 
 from .central import HarnessContext, ProjectError, load_harness
 

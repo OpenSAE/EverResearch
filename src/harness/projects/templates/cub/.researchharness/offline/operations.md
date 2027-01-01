@@ -86,7 +86,7 @@ Identify the active interpreter, device, and dependency versions from the normal
 
 ## Download, unpack, and prepare data
 
-Identify the dataset, version, required files, and directory structure from the loader and recipe. Reuse the existing version when available. Place prepared data under the shared workspace's `data/<dataset>/<version>/`, next to ResearchHarness and the research projects. Use the existing staging mechanism for atomic moves or resumed downloads. Check source manifests or checksums and verify representative inputs through the actual loader. Keep version and provenance information and clear completed staging files.
+Identify the dataset, version, required files, and directory structure from the loader and recipe. Reuse the existing version when available. Place prepared data under the shared workspace's `data/<dataset>/<version>/`, next to EverResearch and the research projects. Use the existing staging mechanism for atomic moves or resumed downloads. Check source manifests or checksums and verify representative inputs through the actual loader. Keep version and provenance information and clear completed staging files.
 
 <a id="assets"></a>
 

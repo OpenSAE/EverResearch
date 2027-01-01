@@ -62,7 +62,7 @@ def online(action):
         raise ValueError("Central registration, original skills or online instructions are not available, please remount the item")
     guide = Path(binding["maintenance_guide"])
     if not guide.resolve().is_relative_to(root):
-        raise ValueError("Online notes must be located ResearchHarness Into the warehouse.")
+        raise ValueError("The online guide must be inside the EverResearch repository.")
     require_file(guide)
     if action == "status":
         print(f"online\n{guide}")

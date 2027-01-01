@@ -2,11 +2,11 @@
 
 ## Purpose
 
-This document describes how to access the B2/rclone download, upload and verify tool for ResearchHarness, and the viewing and depressure tool for tar compression packages. It specifies the default clean-up method for downloading and package uploading, and provides examples of operations.
+This document describes how to access the B2/rclone download, upload and verify tool for EverResearch, and the viewing and depressure tool for tar compression packages. It specifies the default clean-up method for downloading and package uploading, and provides examples of operations.
 
 ## Scope
 
-Read when the user specifically requests the use of ResearchHarness to transmit, verify, view or depress the file, or the task involves the modification of the transfer and depressure program in `utils/transfer/`.
+Read when the user specifically requests the use of EverResearch to transmit, verify, view or depress the file, or the task involves the modification of the transfer and depressure program in `utils/transfer/`.
 
 ## Two tools
 
@@ -43,7 +43,7 @@ When a functional change is made, the user is selected how to obtain and use the
 
 ## Preconditions and optional item records
 
-- Python 3.11/3.12, Research Harness installed.
+- Python 3.11/3.12, EverResearch installed.
 - Uploading, downloading and additional verifications require the installation of `rclone` and pre-established remote connections using the B2 native interface in the caller's private configuration.
 - `.tar.zst` / `.tar.zstd` decompression requires `zstd` command; normal `.tar`, `.tar.gz`, `.tar.bz2`, `.tar.xz` uses the Python Standard Library.
 - Directly calls the installed tool and current operating system identity, `project_id` in the receipt `null`.
@@ -53,8 +53,8 @@ For example, direct preview list files are uploaded:
 
 ```bash
 python -m harness.utils.transfer.b2 push --file \
-  --local /path/to/ResearchHarness.tar.zst \
-  --remote 'b2:example-bucket/ResearchHarness.tar.zst'
+  --local /path/to/EverResearch.tar.zst \
+  --remote 'b2:example-bucket/EverResearch.tar.zst'
 ```
 
 Remote path supports spaces, Chinese and normal filename characters, using quotation marks for parameters that contain spaces.
@@ -70,7 +70,7 @@ When linking items, set the array to a central directory and the actual item to 
 
 ```bash
 rh_transfer_context=(
-  --harness-root /path/to/ResearchHarness
+  --harness-root /path/to/EverResearch
   --project YOUR_REGISTERED_PROJECT
 )
 ```

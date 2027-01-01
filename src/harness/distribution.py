@@ -115,7 +115,7 @@ def checksums(directory):
 def owned(target, name=None):
     receipt = target / RECEIPT
     if target.is_symlink() or receipt.is_symlink() or not receipt.is_file():
-        raise ProjectError(f"Skill has no ResearchHarness installation receipt: {target}")
+        raise ProjectError(f"Skill has no EverResearch installation receipt: {target}")
     record = json.loads(receipt.read_text(encoding="utf-8"))
     if (record.get("owner") != "researchharness" or record.get("skill") != (name or target.name)
             or record.get("files") != checksums(target)):
@@ -203,7 +203,7 @@ def change_skills(sources, directory, operation, *, dry_run):
         for source, target, desired, action in records:
             if action == "unchanged":
                 continue
-            with tempfile.TemporaryDirectory(prefix=".researchharness-", dir=directory) as scratch:
+            with tempfile.TemporaryDirectory(prefix=".ever-research-", dir=directory) as scratch:
                 staged = Path(scratch) / "skill"
                 previous = directory / f"{PREVIOUS}{target.name}"
                 if desired:

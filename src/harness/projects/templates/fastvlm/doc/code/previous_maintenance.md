@@ -9,7 +9,7 @@ The assessment started from upstream revision `6f7b131` and the checked-out file
 | Directory or files | Consumers and disposition |
 | --- | --- |
 | Root `README.md`, `pyproject.toml`, `predict.py`, `get_models.sh`, working instructions and legal files | Retain existing locations for documented commands, Python package metadata, checkout setup and licenses. The public inference script now delegates to the runtime and the download helper anchors its destination to the checkout. |
-| `.agents/skills/` | Locally linked skills and the generated project entry. The existing hook and symlinks point to ResearchHarness. |
+| `.agents/skills/` | Locally linked skills and the generated project entry. The existing hook and symlinks point to EverResearch. |
 | `.github/workflows/`, `tests/` | The workflow runs project checks. The Python tests verify inference interfaces and exporter tokenizer metadata using local fixtures. |
 | `app/Configuration/`, `app/FastVLM App/`, `app/FastVLM.xcodeproj/`, `app/FastVLM/`, `app/Video/` | Retain Xcode's paths for build settings, SwiftUI and assets, project and scheme metadata, model runtime, and camera. The Xcode project uses synchronized groups for its source layout. The nested asset catalogs and scheme metadata follow Apple's component formats. The app helper downloads prepared model assets to a caller-selected folder. |
 | `conf/`, `datasets/`, `models/`, `tasks/` | The new formal command reads the JSON recipe, reads a real local input format, loads the checkpoint and generates an answer through these components. The wheel maps these paths into the `fastvlm` namespace. |
@@ -47,7 +47,7 @@ The recursive source scan covered direct files in each physical directory, inclu
 
 | Area | Entry, changes and evidence |
 | --- | --- |
-| Runtime | ResearchHarness bound the isolated interpreter and external COCO root. Its `run` command used the checkout's `predict.py`. The editable `fastvlm` command used a relative image from the data directory. Both wrote their manifests under the same checkout. |
+| Runtime | EverResearch bound the isolated interpreter and external COCO root. Its `run` command used the checkout's `predict.py`. The editable `fastvlm` command used a relative image from the data directory. Both wrote their manifests under the same checkout. |
 | Data | The published COCO `val2017` JPEGs `397133` and `252219` each went through the existing RGB image reader. The new `--dataset coco_val` option preserves the actual source in each result. Independent reads matched both byte digests and original dimensions. |
 | Model | The default local path loaded Apple's 0.5B Stage 3 PyTorch release with MobileCLIP at 1024 pixels and the Qwen2 model. Both runs completed on CUDA. The acceptance record captures digests for the Apple archive and the loaded safetensors file. |
 | Task | The default `image_prompt` task used `qwen_2` and `Describe the image.` through the public inference commands. The first description identifies a kitchen and hanging pots. The second identifies pedestrians and a cart on the street. |

@@ -1,4 +1,4 @@
-"""Serve read-only ResearchHarness project checks through local MCP stdio.
+"""Serve read-only EverResearch project checks through local MCP stdio.
 
 Start one server for an explicitly selected project. The client can inspect that
 project and read the shipped agreement without supplying arbitrary file paths.
@@ -23,10 +23,10 @@ def main(argv):
     except ModuleNotFoundError as error:
         if error.name != "mcp":
             raise
-        parser.exit(2, "Install ResearchHarness with its mcp extra to use this command.\n")
+        parser.exit(2, "Install EverResearch with its mcp extra to use this command.\n")
     context = load_harness()
     project = context.source_directory(args.project)
-    server = FastMCP("ResearchHarness")
+    server = FastMCP("EverResearch")
 
     @server.tool()
     def inspect_project() -> dict:

@@ -1,4 +1,4 @@
-"""Verify packaged ResearchHarness in a temporary environment.
+"""Verify packaged EverResearch in a temporary environment.
 
 Run with a release directory and a supported Python. Requires uv and network
 access to resolve dependencies unless they are already cached.
@@ -253,7 +253,7 @@ if __name__ == "__main__":
     parser.add_argument("release", type=Path)
     args = parser.parse_args()
     try:
-        with tempfile.TemporaryDirectory(prefix="researchharness-smoke-") as temporary:
+        with tempfile.TemporaryDirectory(prefix="ever-research-smoke-") as temporary:
             print(json.dumps(check_release(args.release.resolve(), Path(temporary)), indent=2))
     except subprocess.CalledProcessError as error:
         print(error.stdout, file=sys.stderr, end="")

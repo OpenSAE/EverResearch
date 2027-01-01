@@ -53,13 +53,13 @@ user authorizes EverResearch setup, including projects with legacy registrations
 For a project in `example/`, run these commands from the shared workspace:
 
 ```bash
-rh projects --harness-root ./ResearchHarness setup-maintenance ./example --online
-rh projects --harness-root ./ResearchHarness status example
+rh projects --harness-root ./EverResearch setup-maintenance ./example --online
+rh projects --harness-root ./EverResearch status example
 ```
 
 ### Online and offline maintenance
 
-`rh projects setup-maintenance <project-root>` installs a mode setting, a status and check command, and an offline guide. It also updates the managed section of the project's `AGENTS.md` and clears known legacy ResearchHarness links and generated guides. Project-owned skills stay in the project. A standalone project starts in offline mode. An existing project uses its current mode file or last applicable connection setting. Use `--online` to register and connect a new checkout. Reuse the existing registration when the path already matches. If the name belongs to a different checkout, register the new path under a distinct name.
+`rh projects setup-maintenance <project-root>` installs a mode setting, a status and check command, and an offline guide. It also updates the managed section of the project's `AGENTS.md` and clears known legacy links and generated guides. Project-owned skills stay in the project. A standalone project starts in offline mode. An existing project uses its current mode file or last applicable connection setting. Use `--online` to register and connect a new checkout. Reuse the existing registration when the path already matches. If the name belongs to a different checkout, register the new path under a distinct name.
 
 Run the authorized first setup before moving or editing project files. It saves project files,
 including code, configurations, and documentation, in `.everresearch/backups/initial-setup.tar.gz`.
@@ -89,7 +89,7 @@ Setup and synchronization refresh the same search guidance in the project's `AGE
 
 ### Publish a project
 
-Projects with offline maintenance or no ResearchHarness connection choose their own publishing process. Put their GitHub release configuration under the project root's `.github/`.
+Projects with offline maintenance or no EverResearch connection choose their own publishing process. Put their GitHub release configuration under the project root's `.github/`.
 
 For projects using online maintenance, `maintain-github` handles release preparation, comparison, and delivery. Its internal copies hold release, upload, and deployment scripts and configurations. The skill prepares the diff and any build or package, then pushes or creates a release within the approved scope. Project installation, build, run, and test commands remain available in both modes. The project's `.github/` can also handle continuous integration, code review, and issue collaboration. Apply the relevant workflow when changing modes and migrate only the approved files.
 
@@ -106,7 +106,7 @@ When you receive the "Access to a function", position the responsible position i
 The user wishes to operate once from the parent's work area when the light-weight check is included in the daily maintenance:
 
 ```bash
-rh projects --harness-root ./ResearchHarness apply example --lightweight-checks on
+rh projects --harness-root ./EverResearch apply example --lightweight-checks on
 ```
 
 Select to save at the project 's home `project.yaml` , Available `status` View. Again. `apply` Follow saved settings, use `--lightweight-checks off` Closes. The old project defaults on a sequential authorization. The project guide is suspended when the shared skills are closed, and the saved option is restored when the skills are re-enabled. The command is synchronized, and the light check is performed by the assistant on a specific skill basis after the subsequent changes have been completed..
@@ -117,7 +117,7 @@ Use `rh projects layout check` for local structural or name changes. The result 
 
 `rh projects bind`, `resources` and `run` manage their own path and use the selected Python to call the original entry to the project. Use `{data:name}` to send the registered data directory to the project's parameter or environmental variable. `rh projects install` Use the same Python installation statement to rely on.
 
-The binding record is kept at `src/project/maintained/<project>/resources.json` for ResearchHarness. Structure results and review records are kept at `structure/` under the same item directory.
+The binding record is kept at `src/project/maintained/<project>/resources.json` for EverResearch. Structure results and review records are kept at `structure/` under the same item directory.
 
 `rh projects structure add` Receives a credible independent HTML exported by ExtractStructure, as well as source versions and analytical ranges. Use `list` or `show` to find a page and use `review` to record the decision on that version. View the page directly to open the path to the machine to which the command returns.
 
@@ -295,7 +295,7 @@ The data sets and models in the experimental path are functional. When the proje
 
 `rh projects experiment check <project-root>` Checks the list, configuration, routing and matching of documents to the list in `artifacts/` and `reports/` for formal experiments. The whole project is maintained simultaneously at `rh projects project check --strict <project-root>`. The results include the number of implementations and specific non-compliance paths. The official reading back of the project continues to verify the actual results.
 
-The project's dependency list is placed in the official position, and the interpreter binds and installs the entrance ResearchHarness.Hugging Face Downloads and General Caches By Local Client or `maintain-huggingface` task directory processing. Data conversion results and reusable caches are attributed to the corresponding data root.
+The project's dependency list is placed in the official position, and the interpreter binds and installs the entrance EverResearch.Hugging Face Downloads and General Caches By Local Client or `maintain-huggingface` task directory processing. Data conversion results and reusable caches are attributed to the corresponding data root.
 
 ### View the landing directory rules from the template
 
@@ -322,7 +322,7 @@ This agreement is updated at the same time as the [reference item](../../evaluat
 
 ### Directory and Naming
 
-Access to ResearchHarness is enabled on an as-needed basis to provide the project’s own resource choice through public orders, parameters or environmental variables.
+Access to EverResearch is enabled on an as-needed basis to provide the project’s own resource choice through public orders, parameters or environmental variables.
 
 
 The physical entry and product are tracked from [maintain-project](../../../.agents/skills/maintain-project/SKILL.md), the specific maintenance of the various components of the organization, and the entire link is checked back at the normal entrance when accessing a strange project, inspecting the entire project or maintaining a cross-component process.
@@ -429,7 +429,7 @@ Execute the environment page to distinguish between the installation requirement
 
 ### How to find and update the document
 
-Root README writes first about the project's own installation steps, data and environmental selection, key running commands, and product portals. Using ResearchHarness, a separate optional access description describes shared skills, resource bindings, and structural results, and writes the path of the machine as an example of current access.
+Root README writes first about the project's own installation steps, data and environmental selection, key running commands, and product portals. Using EverResearch, a separate optional access description describes shared skills, resource bindings, and structural results, and writes the path of the machine as an example of current access.
 
 From root README into `doc/README.md`. Index by item map the first level of the directory, with a description of the capabilities provided by the directory, to whom to use it and to whom to enter it. Data sets, models, tasks, configurations and experiments use the fixed page below. Each fact has a maintenance location and other pages point to it. The whole project maintains the corresponding page of `doc/` for which the current description is assigned. Checks the actual function of each level of the directory and applies the page according to the type of item. The actual function is covered by the original or input, build and use, test and acceptance statement of the work or tool type.
 

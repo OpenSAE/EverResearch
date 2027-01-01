@@ -1,6 +1,6 @@
-"""Build the public ResearchHarness artifacts from an explicit file selection.
+"""Build the public EverResearch artifacts from an explicit file selection.
 
-Use from a ResearchHarness checkout. Builds from an isolated copy and writes
+Use from a EverResearch checkout. Builds from an isolated copy and writes
 archives, a member inventory, and checksums to a selected local directory.
 """
 
@@ -85,8 +85,7 @@ With no Python execution available, review the files you can
 access and tell the user which automated checks you could not run.
 
 For a separate terminal installation, the official PyPI package is
-`ever-research` from OpenSAE. The PyPI project named `researchharness` is
-maintained separately."""
+`ever-research` from OpenSAE. Verify the package name and publisher before installing."""
 LINK = re.compile(r"\[[^\]\n]+\]\((<[^>]+>|[^\s)]+)\)")
 
 
@@ -166,7 +165,7 @@ def package(root, output):
     skills, resources, cub = public_members(root)
     source = {**select(root, (*CORE, ARTIFACT_GUIDE)), **resources}
     check_public_members(source)
-    with tempfile.TemporaryDirectory(prefix="researchharness-build-") as temporary:
+    with tempfile.TemporaryDirectory(prefix="ever-research-build-") as temporary:
         stage = Path(temporary) / "source"
         for name, content in source.items():
             target = stage / name
@@ -404,7 +403,7 @@ def main(argv):
     if output.exists():
         parser.error("Choose a new output directory for this build")
     output.parent.mkdir(parents=True, exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix=".researchharness-release-", dir=output.parent) as work:
+    with tempfile.TemporaryDirectory(prefix=".ever-research-release-", dir=output.parent) as work:
         stage = Path(work) / "release"
         stage.mkdir()
         package(root, stage)

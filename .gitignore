@@ -1,5 +1,5 @@
 # Purpose and main function: exclude local configuration, products, tool caches, and private skill work.
-# Scope: ResearchHarness in working copy Git Track Range.
+# Scope: local files in the EverResearch checkout.
 .workspace/
 /src/project/maintained/
 /.agents/skills/maintain-github/results/

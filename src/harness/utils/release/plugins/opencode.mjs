@@ -1,4 +1,4 @@
-/* Register bundled ResearchHarness skills in OpenCode's server plugin. */
+/* Register bundled EverResearch skills in OpenCode's server plugin. */
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 

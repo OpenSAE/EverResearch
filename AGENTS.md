@@ -1,8 +1,8 @@
-# ResearchHarness — job description for smart assistant
+# EverResearch agent guide
 
 ## Purpose
 
-This document describes the entire catalogue of ResearchHarness, when smart assistants are required to maintain ResearchHarness, and the seven management principles that must be followed in maintaining the document, and to guide the corresponding operations document to specific tasks.
+Use this guide to choose the right skill for a research task, maintain connected projects and contribute to EverResearch itself. It covers project organization, experiment verification and the rules for changing shared tools and documentation.
 
 ## Choose the skill from the request
 
@@ -34,9 +34,9 @@ For an identified project, follow its own `AGENTS.md` and its current maintenanc
 
 ## Scope
 
-Use the maintenance process described below when the scientific project is involved in the maintenance of ResearchHarness itself.
+The following sections cover research projects managed with EverResearch and changes to EverResearch itself.
 
-## ResearchHarness for a scientific project
+## EverResearch for a scientific project
 
 Read and write in accordance with the current mandate and operational status. Registers are used to locate projects, bind to the selection of in-house resources, and maintain mode switches to select the source of maintenance for the project.
 
@@ -48,7 +48,7 @@ When a common methodology is developed, you can identify the problems, the condi
 
 Use the project’s bound Python interpreter and documented dependency setup. Keep raw data in the workspace’s shared `data/` area and follow the dataset skill for preprocessing and reusable caches.
 
-## 1. Main Directory of ResearchHarness
+## 1. Main Directory of EverResearch
 
 - `.agents/skills/` Preservation of skills for any scientific project.
 - `src/harness/` provides access to shared skills, tied in-house resources, review of structural results and independent tools.
@@ -56,13 +56,13 @@ Use the project’s bound Python interpreter and documented dependency setup. Ke
 - `.workspace/` Keeps central project registration, operational status and development products.
 - `pyproject.toml` Configure packages and development tools.
 
-## 2. When can we modify ResearchHarness?
+## 2. When can we modify EverResearch?
 
 The general scientific mission is carried out within the corresponding project.
 
-**It is currently in the development phase. ResearchHarness Users must clearly approve the scope of the change before the source, configuration, specifications or directory structure is available.** Central Harness Reconstruct the implementation to the extent explicitly approved by the user.
+**It is currently in the development phase. EverResearch Users must clearly approve the scope of the change before the source, configuration, specifications or directory structure is available.** Central Harness Reconstruct the implementation to the extent explicitly approved by the user.
 
-The scientific project code reviews, plans and collaborates with the project’s GitHub process. ResearchHarness uses current user-authorized and operational identities for its own operation.
+The scientific project code reviews, plans and collaborates with the project’s GitHub process. EverResearch uses current user-authorized and operational identities for its own operation.
 
 When the user requests the addition of a Harness feature, the user is asked to specify the following: the gap between current capabilities and needs, how the new functionality will be used in the operation, and which documents are expected to be added or modified; and if the functional meaning or effect needs to be clarified, the user is asked to specify the objectives.
 
@@ -70,7 +70,7 @@ When the user requests that Harness be scaled down, the context of the use of th
 
 ### It is forbidden for an assistant to change the layout of the project
 
-**The assistant is forbidden to change the project layout and layout-related parameters.** This article applies to ResearchHarness The assistant must follow the current layout and work in a given location..
+**The assistant is forbidden to change the project layout and layout-related parameters.** This article applies to EverResearch The assistant must follow the current layout and work in a given location..
 
 When there is a need for change, the assistant must send the request through the current dialogue or human-designated channels, which will be determined and processed by humans. The request must state the rules in force, the catalogue or parameters to be changed, the reasons why the existing zoning cannot be taken over, and the effect of the change on long-term maintenance.
 
@@ -78,7 +78,7 @@ Each request must be accompanied by the following original text.
 
 > Now the agent in charge of harness maintenance has made a request to design a modified project playout. Most of the time, this request is wrong. Playout should not be changed at will. It is suggested that you understand the need to remove it from the playout. For example, why one of the new folders should be included in a level 1 directory rather than in other divisions. AI may judge on a specific issue, but the purpose of playout is to maintain the long-term operation of the project. If the playout can be changed at will, it will be difficult for the code to be organize.
 
-### Research Harness, daily maintenance of your own.
+### Routine maintenance of EverResearch
 
 #### Identification of changes from the user portal
 
@@ -112,7 +112,7 @@ The rules should be placed in the modules and operational links where they are a
 
 ### 5. Optional principles of certification
 
-Validation operations are carried out under human authorization. Access projects can be validated with one-time enabling changes to the project `rh projects apply <project-id> --lightweight-checks on`. This option covers the central read-only inspection and the use of existing project validation portals that already have in-house resources. Unenabled projects and ResearchHarness's own validations are performed under this explicit mandate.
+Validation operations are carried out under human authorization. Access projects can be validated with one-time enabling changes to the project `rh projects apply <project-id> --lightweight-checks on`. This option covers the central read-only inspection and the use of existing project validation portals that already have in-house resources. Unenabled projects and EverResearch's own validations are performed under this explicit mandate.
 
 ### 6. Streamlining principles
 
@@ -145,7 +145,7 @@ Explain the cause and its consequence in plain language so a reader unfamiliar w
 
 ## 4. Opening statements for all Harness documents
 
-Each activity maintained by ResearchHarness Markdown, Python, configuration or other document should begin with a statement that:
+Each activity maintained by EverResearch Markdown, Python, configuration or other document should begin with a statement that:
 
 - ** Purpose and main function **: Why the document exists, what specific functions it provides, or what data it keeps.
 - **Scope of application **: which tasks, modules or operations will read or modify it, as well as the subject subject, trigger conditions and operational boundary.
@@ -168,11 +168,11 @@ Read and maintain a description of the current mandate. This relates to the desc
 
 The actual function is based on a specific program and project portal. Validation follows the light validation option that this authorization or project has already started. Installs a dependent, downloaded data or model, official scientific operation and real data transfer. The project's source code, default scientific configuration, precheck, running records and experimental product return to the project. Centrally binds the saver resource selection, and the structural results reviewer's decision on the specific ExtractScructure version of the page.
 
-The documentation path, cataloguing, naming and experimental product path rules for scientific research projects are governed by the central inspection of ResearchHarness. The overall acceptance is checked `rh projects project check` through `base/`, `datasets/`, `models/`, `tasks/`, `conf/`, physical components and tree-wide paths, and the main function is validated by the public entry point. The assistant performing the specific scientific project task visits ResearchHarness in a read-only manner, using a central read-only inspection, to repair the target project within the mandate.
+The documentation path, cataloguing, naming and experimental product path rules for scientific research projects are governed by the central inspection of EverResearch. The overall acceptance is checked `rh projects project check` through `base/`, `datasets/`, `models/`, `tasks/`, `conf/`, physical components and tree-wide paths, and the main function is validated by the public entry point. The assistant performing the specific scientific project task visits EverResearch in a read-only manner, using a central read-only inspection, to repair the target project within the mandate.
 
 ## 7. Workspace of the machine and attribution of the product
 
-`.workspace/` is located in the ResearchHarness warehouse, which is used to preserve the configuration, operation and development of the machine.
+`.workspace/` is located in the EverResearch warehouse, which is used to preserve the configuration, operation and development of the machine.
 
 The modular product attribution in this section applies to the operation and development products generated by the central management program `.workspace/`. The resource binding and structural results of a single project are kept at `src/project/maintained/<project>/resources.json` and `src/project/maintained/<project>/structure/`. The experimental operating products of a scientific project (including reference templates) are integrated into the respective project contents `experiment/`. Project skills companion files and local products are stored in their respective skill directories under section 8.
 
@@ -195,7 +195,7 @@ The old information belonging to the confirmation is placed at `.workspace/tmp/<
 When adding or modifying project skills in `.agents/skills/<skill-name>/`, use the folder as the complete delivery unit:
 
 - The ** companion file is kept in the skills. ** Use instructions, scripts, references, templates, styles and other running resources are kept in this skills directory; internal references are used in relative locations that can be moved with the entire folder.
-- **Specialization of skills required for operation to be kept within skills.** Skills-specific workflow descriptions, process realization, templates and mapping resources are derived from documents in this skills directory. ResearchHarness The public inspection is on duty. `src/harness/core/` Centralize maintenance. Skills can be used to call their public read-only commands..
+- **Specialization of skills required for operation to be kept within skills.** Skills-specific workflow descriptions, process realization, templates and mapping resources are derived from documents in this skills directory. EverResearch The public inspection is on duty. `src/harness/core/` Centralize maintenance. Skills can be used to call their public read-only commands..
 - ** Operators and operating conditions are clear. ** Skills include user-specified input, operator, target service and necessary running environment tools in their own statements. Read target items, standard tools such as calling Git, or access to target services such as GitHub, which are handled according to specific mandate; these operations are described separately from skills outside the citation directory or customize achievement.
 - ** Local products remain in the interior. ** Implementation results, release preparation copies, interim documents, caches, and logs are stored in a generic subdirectories in this skill directory.
 - The ** release is aimed at internal copies. ** distribution skills actually copy a user-selected directory or file into their own directory and then prepare the copy for submission, version package and upload. The original release object is read-only, and the document content remains the same as the file collection; Git initialization, construction, packing and writing of the required supporting documents are done within the skills. The release copy is saved by a separate file, the catalogue of work and the writing of the command points to the skills; the initial content of the copy is consistent with the user-selected range, and the adjustments to the release content are processed with the user ' s express authorization.

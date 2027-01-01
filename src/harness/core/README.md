@@ -14,15 +14,15 @@ It is used to locate the machine project, the receiving and inspection layout, t
 
 ```text
 workspace/
-├── ResearchHarness/
+├── EverResearch/
 ├── data/
 ├── SAEBase/
 └── <Other scientific projects>/
 ```
 
-`workspace/` is the parent directory selected by this machine. The project warehouse, ResearchHarness and share `data/` lateral. The data can be organized by name and version at `data/<dataset>/<version>/`. When there is a shared weight or environment, the additional `weights/`, `envs/` can be used. Shared and project-specific data are located in the workspace `data/` and the data binding must point to this directory or its subdirectories. The project-level directory uses the central layout list. `src/project/maintained/<project>/` for saving the resource binding and structural results of the project, `.workspace/` for the central running status and process file.
+The workspace contains the EverResearch checkout, research projects and shared `data/` directory. Store datasets in `data/<dataset>/<version>/` and point data bindings to `data/` or a subdirectory. Use `weights/` and `envs/` for shared model weights and environments when needed. EverResearch stores resource bindings and structure reports under `src/project/maintained/<project>/` and local runtime state in `.workspace/`.
 
-Select a source directory with `rh projects --harness-root <ResearchHarnessdirectory>`, using its parent directory as a working area. You can check from the source code or editable installation to the current command. The shared data directory is created and bound as required by the item.
+Select a source directory with `rh projects --harness-root <everresearch-root>`, using its parent directory as a working area. You can check from the source code or editable installation to the current command. The shared data directory is created and bound as required by the item.
 
 The relative path entered for the project registration starts with the command execution directory. When the data are bound and Python, the relative path entered starts with the root of the project. When the project is located in the same workspace, the workspace is used for the registration and recording of the workspace, and the homeline connection records maintained online are also used. The project outside the workspace and the Python environment directory continue to use their own absolute path. Where the data are tied to another location, move to the workspace `data/` and update the binding. Before moving, the project can be re-registered at its original location, the associated resources can be tied and the online maintenance instructions updated. The Python environment itself follows its installation and relocation conditions.
 
@@ -43,11 +43,11 @@ If the old `src/project/<project>/` is still used, the command will follow the o
 Reliance on the List and Python and equipment requirements. Select to use the configured mirror environment, or the parent area `envs/` Prepare project environment and re-register it Python.The following orders are executed from the father's work area:.
 
 ```bash
-rh projects --harness-root ./ResearchHarness bind example --python ../envs/example/bin/python
-rh projects --harness-root ./ResearchHarness install example --requirements requirements.txt
+rh projects --harness-root ./EverResearch bind example --python ../envs/example/bin/python
+rh projects --harness-root ./EverResearch install example --requirements requirements.txt
 ```
 
-The relative path of `--requirements` starts with the root of the project. The installation and project start with the same binding. When you need to retain the CUDA version of PyTorch with a mirror, the installed command plus `--preserve-package torch` is used as a constraint in the resolution of dependence. A stand-alone work directory is created every time it is installed in ResearchHarness `.workspace/harness/projects/install/` and is recovered when it is withdrawn. If the project shares the same interpreter, the effect of relying on change on the shared project is confirmed before installation.
+The relative path of `--requirements` starts with the root of the project. The installation and project start with the same binding. When you need to retain the CUDA version of PyTorch with a mirror, the installed command plus `--preserve-package torch` is used as a constraint in the resolution of dependence. A stand-alone work directory is created every time it is installed in EverResearch `.workspace/harness/projects/install/` and is recovered when it is withdrawn. If the project shares the same interpreter, the effect of relying on change on the shared project is confirmed before installation.
 
 ## Central realization and inspection reports
 

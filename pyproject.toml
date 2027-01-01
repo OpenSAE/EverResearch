@@ -1,7 +1,4 @@
-# Purpose and main function: declaration ResearchHarness package metadata, build backend, depend on, CLI Access.,
-# Package resource and development tool configuration.
-# Scope of application: For reading during installation, packing and visible call development tool; not to save project scientific input or institutional binding,
-# No auto-validation due to the configuration of testing and inspection tools.
+# EverResearch package metadata, CLI entry points and build settings.
 
 [build-system]
 requires = ["setuptools>=77", "wheel", "PyYAML>=6,<7", "filelock>=3.16,<4", "platformdirs>=4,<5"]

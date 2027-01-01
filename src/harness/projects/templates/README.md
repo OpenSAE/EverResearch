@@ -2,13 +2,13 @@
 
 ## Purpose and main function
 
-Browse reusable project source, configuration, and commands. CUB-200 is the default template for ResearchHarness maintenance and central regression tests.
+Browse reusable project source, configuration, and commands. CUB-200 is the default template for EverResearch maintenance and central regression tests.
 
 ## Scope of application
 
 Explore a template in this repository or copy its directory to a separate workspace. Follow the project's instructions for installing dependencies and configuring inputs and model weights. Templates include source code, small examples, and experiment configurations. Runs write results to the copied project.
 
-Keep research data and its corresponding preprocessing caches in the shared workspace's `data/`, alongside the research project. When running a template from within ResearchHarness, use the `data/` directory in the parent workspace.
+Keep research data and its corresponding preprocessing caches in the shared workspace's `data/`, alongside the research project. When running a template from within EverResearch, use the `data/` directory in the parent workspace.
 
 Each template's `AGENTS.md` identifies the original source, credits the authors,
 and shows the top two levels before and after organization. The [template

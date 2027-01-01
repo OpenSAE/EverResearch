@@ -152,7 +152,7 @@ For a GitHub comparison, push, pull request, tag, release, or deployment, follow
 ## Download, depress and prepare data
 
 1. The data set, version, source, required file and directory shape are first identified from the loader and formulation, checking whether there are available copies of existing data roots. The same version is directly bound and read; the corresponding name position is used for additions.
-2. Specifies the target and temporary location before you start download. The official data is placed in the working area `data/<dataset>/<version>/`, which is horizontal with ResearchHarness and the project. The item is read by configuration, parameter or binding. The current data root is followed when the atomic name is changed or the subsequent download is required. The common cache of the Hugging Face client is configured on the machine, and the prepared project input is positioned on the actual data root.
+2. Choose the destination and staging location before downloading. Store prepared inputs in `data/<dataset>/<version>/` alongside EverResearch and the project. Use the same data root for atomic moves and resumed downloads. Select the input through project configuration, arguments or a binding. Keep the Hugging Face client cache separate from the prepared data.
 3. Retain the source version and apply the formulation to clean up the remaining balance of the current round.
 4. The ** condition for completion. ** project can select the available version from the specified data root, and the data, download hold and pre-processing cache can account for the attribution.
 
