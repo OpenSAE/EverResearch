@@ -1,4 +1,4 @@
-# ResearchHarness 插件
+# EverResearch 插件
 
 ## 目的和主要功能
 

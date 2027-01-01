@@ -10,7 +10,7 @@ Use for understanding callers, reviewing code behavior, and explaining or verify
 
 ## Central path check and project restoration
 
-ResearchHarness unified the maintenance of document path, directory attribution and naming. The assistant performing the scientific research project uses read-only ResearchHarness and its verification portals to restore the public entry point, logic and results of the target project to the extent permitted. When error is considered or the rules are too strict, the inspection orders, rules, pathways, reversible evidence and effects are included in the human-oriented report and the independently completed project is maintained.
+EverResearch unified the maintenance of document path, directory attribution and naming. The assistant performing the scientific research project uses read-only EverResearch and its verification portals to restore the public entry point, logic and results of the target project to the extent permitted. When error is considered or the rules are too strict, the inspection orders, rules, pathways, reversible evidence and effects are included in the human-oriented report and the independently completed project is maintained.
 
 ## Check dependencies of core components
 

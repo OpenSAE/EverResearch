@@ -6,7 +6,7 @@ Identify the attribution, access and maintenance of independent scripts, tests, 
 
 ## Scope
 
-The table path corresponds to the target project root directory. First, you find the equivalent of the project's actual command, reader and available information. When you use the ResearchHarness layout, select the location of the new file according to the following table. The subdirectories are enabled with the actual use of the scene.
+The table path corresponds to the target project root directory. First, you find the equivalent of the project's actual command, reader and available information. When you use the EverResearch layout, select the location of the new file according to the following table. The subdirectories are enabled with the actual use of the scene.
 
 ## Attribution of files
 

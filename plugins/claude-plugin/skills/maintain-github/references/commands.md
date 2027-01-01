@@ -50,7 +50,7 @@ git diff --no-index --binary --no-ext-diff --no-textconv -- local remote > compa
 
 ```bash
 python <Skill目录>/scripts/publish.py prepare \
-  --root /path/to/ResearchHarness \
+  --root /path/to/EverResearch \
   --map .agents/skills/extract-structure=. \
   --exclude .agents/skills/extract-structure/results \
   --repo OWNER/extract-structure \
@@ -80,7 +80,7 @@ python <Skill目录>/scripts/publish.py prepare \
 
 ```bash
 python <Skill目录>/scripts/publish.py prepare \
-  --root /path/to/ResearchHarness \
+  --root /path/to/EverResearch \
   --map src/harness/environment/probe.py=tools/probe.py \
   --repo OWNER/research-tools \
   --base main --branch publish-environment

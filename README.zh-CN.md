@@ -1,10 +1,32 @@
-[English](README.md) · 中文
+<div align="center">
 
 # EverResearch
 
-EverResearch 让你的 AI 代理理解和维护科研项目。它能自动整理代码，使其易于复用，并持续维护。你可以把更多精力用来探索科研想法。
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
+[![PyPI](https://img.shields.io/pypi/v/ever-research?label=PyPI&logo=python&logoColor=white)](https://pypi.org/project/ever-research/)
+[![Agent Skills](https://img.shields.io/badge/Agent%20Skills-Compatible-blue)](plugins/agent-plugin/)
+[![Skills.sh](https://img.shields.io/badge/Skills.sh-16%20skills-171717?logo=vercel&logoColor=white)](https://skills.sh/opensae/everresearch)
+[![Checks](https://github.com/OpenSAE/EverResearch/actions/workflows/install-smoke.yml/badge.svg)](https://github.com/OpenSAE/EverResearch/actions/workflows/install-smoke.yml)
+[![npm installer](https://img.shields.io/badge/npm-Installer-CB3837?logo=npm&logoColor=white)](plugins/installer/)
+
+[English](README.md)
+
+</div>
+
+**面向 AI 代理的科研工作空间**
+
+EverResearch 帮助 AI 代理理解科研代码、开发可复用组件、运行与验证实验，并记录研究发现。你可以沿用现有的代码仓库、运行环境和计算资源。
 
 ![EverResearch 将科研项目整理为可复用的组件](src/assets/pictures/banner.png)
+
+## 核心能力
+
+- **理解项目。** 用交互式结构图梳理论文思路，或从训练命令追踪到具体实现。
+- **整理已有仓库。** 预览调整方案，梳理依赖，验证原有命令能否正常运行。
+- **扩展科研流程。** 添加数据集、模型变体、任务和配置，复用已有的训练与评估代码。
+- **验证运行条件。** 核对环境、输入和实际生效的参数，执行项目自带的检查。
+- **复现实验。** 将配置与结果一起保存，记录改动、失败原因和下一步要验证的想法。
+- **跨代理协作。** 让不同代理维护同一个项目，既可连接共享安装，也可离线维护。
 
 <a id="install"></a>
 
@@ -33,34 +55,98 @@ rh doctor
 
 离线安装包可从 [GitHub Releases](https://github.com/OpenSAE/EverResearch/releases/latest) 下载。
 
-## 升级到 0.4.0
+### 先做只读预览
 
-已有项目运行 `rh projects setup-maintenance <项目路径>` 刷新入口，核对维护模式和保留的自定义文件。代理通过项目入口备案操作、读取历史产物并核对结果。需要宿主强制执行时，在独立代理环境配置 `rh guard`。受管科研运行需要支持 Landlock ABI 3 或更高版本的 Linux 和经批准的运行配置。详见[操作与恢复说明](src/harness/projects/operations.md)。
+将 `./MyProject` 换成你的项目路径。下面的命令会报告当前结构和调整建议。在持续集成中，可以用 `--strict` 判断检查是否通过，用 `--json` 获取结构化结果。
 
-## 三个常用场景
+```sh
+rh projects project check ./MyProject --onboarding
+```
 
-| 目标 | 怎么问代理 | 你会得到什么 |
-| --- | --- | --- |
-| 接入项目 | “给这个项目做个整理方案，等我确认再改。” | 路径调整方案和验证步骤。 |
-| 添加数据集或模型 | “把这个数据集或模型接到现有训练流程。” | 可复用的组件和对应配置。 |
-| 复现实验 | “用保存的配置重跑基线，并比较结果。” | 一份新实验记录和指标对比。 |
+查看方案后，运行 `rh projects setup-maintenance ./MyProject --online` 注册项目。首次接入会写入维护文件并[备份部分原始文件](src/harness/projects/README.md#online-and-offline-maintenance)。新项目如需独立离线维护，可省略 `--online`。
 
-运行 `rh projects project check ./MyProject --onboarding` 可查看只读接入预览。脚本和持续集成可用 `--strict` 判断是否通过，或用 `--json` 获取机器可读结果。
+## 可以交给代理的任务
 
-运行 `rh projects setup-maintenance ./MyProject --online` 接入项目。首次接入会[在本地备份项目文件](src/harness/projects/README.md#online-and-offline-maintenance)。Git 工作区的结构检查覆盖已跟踪文件和未忽略的新文件。已有结果使用项目自己的读取入口，采用 EverResearch 格式的运行记录用 `rh projects experiment check ./MyProject` 检查。
+| 目标 | 示例指令 |
+| --- | --- |
+| 理解仓库 | 画出训练入口、数据加载器和模型之间的关系，标出每一步对应的源码。 |
+| 接入项目 | 提出目录调整方案和验证步骤，等我确认后再改。 |
+| 开发模型 | 增加一个模型变体，保留原始模型作为基线。 |
+| 添加数据 | 把这个数据集接入训练和评估流程，检查不同数据划分之间有没有重叠。 |
+| 运行基线 | 检查环境和配置，然后运行基线实验。 |
+| 复现结果 | 用保存的配置重跑基线，对比各项指标。 |
+| 分析实验 | 在同一数据划分下，哪次运行的验证分数最高？列出有差异的参数。 |
+| 积累知识 | 记录这次实验的证据、失败尝试和下一个待验证的假设。 |
 
-## 科研工作怎么用
+## 工作原理
 
-- **运行之前**检查本次配置，并执行项目原有的预检。
-- **运行之后**跟实验结果一起保存实际生效的配置，再用 `rh projects experiment check ./MyProject` 检查记录。
-- **每周回顾**请代理找出最近的实验，说明你关注的指标在哪份配置下最好。
-- **投稿之前**用保存的配置复现关键结果，逐项核对输出。
+代理读取项目的 `AGENTS.md`，通过维护入口登记操作并核对结果，再按任务选用对应的技能。代码、运行命令和实验结果都保留在项目中。下面是一种典型布局。
 
-[完整技能库](.agents/skills/)覆盖项目、代码、数据集、模型、任务、配置、实验和知识维护，也支持 GitHub 发布和 Hugging Face 数据集与 Space 操作。
+```text
+MyProject/
+├── base/           # 共享代码和运行入口
+├── datasets/       # 数据加载与预处理
+├── models/         # 模型和变体
+├── tasks/          # 训练、评估与分析
+├── conf/           # 实验配置
+├── experiment/     # 运行记录和结果
+├── scripts/        # 独立工具
+├── tests/          # 项目测试
+└── doc/            # 研究笔记和项目文档
+```
 
-## 已整理的项目
+## 科研工作流程
 
-EverResearch 可以整理大多数开源 AI 项目。我们已在二十个科研项目模板上测试过这套流程，涵盖计算机视觉、多模态学习、检索、语言模型评估以及其他机器学习任务。
+以验证一个新模型变体为例。
+
+1. **建立基线。** 运行原始命令，记录数据划分、指标和参数。
+2. **控制变量。** 把变体接入同一个任务，保持评估设置一致。
+3. **验证运行。** 执行项目预检。原生结果使用项目自带的读取工具，EverResearch 格式的记录可用 `rh projects experiment check ./MyProject` 检查保存的文件。
+4. **复核证据。** 在同一数据划分上比较分数，关联运行记录，写下待解决的问题。报告结果前，用关键配置再跑一次。
+
+如需宿主环境强制执行操作限制，请在独立代理环境中配置 `rh guard`。受管科研运行需要支持 Landlock ABI 3 或更高版本的 Linux 和已批准的运行策略。详见[操作与恢复说明](src/harness/projects/operations.md)。
+
+## 科研技能
+
+代理会按任务选用 16 项技能中的一项或多项。跨组件工作由 `maintain-project` 协调。
+
+| 任务 | 技能 |
+| --- | --- |
+| 接入项目、核对环境 | [`maintain-project`](.agents/skills/maintain-project/SKILL.md) · [`maintain-env`](.agents/skills/maintain-env/SKILL.md) |
+| 追踪共享代码、依赖与入口 | [`maintain-base`](.agents/skills/maintain-base/SKILL.md) · [`maintain-code`](.agents/skills/maintain-code/SKILL.md) |
+| 开发组件、配置任务 | [`maintain-dataset`](.agents/skills/maintain-dataset/SKILL.md) · [`maintain-model`](.agents/skills/maintain-model/SKILL.md) · [`maintain-task`](.agents/skills/maintain-task/SKILL.md) · [`maintain-conf`](.agents/skills/maintain-conf/SKILL.md) |
+| 运行实验、保存研究发现 | [`maintain-experiment`](.agents/skills/maintain-experiment/SKILL.md) · [`maintain-knowledge`](.agents/skills/maintain-knowledge/SKILL.md) |
+| 生成论文和代码的交互式结构图 | [`extract-structure`](.agents/skills/extract-structure/SKILL.md) |
+| 管理仓库、数据集和 Spaces | [`maintain-github`](.agents/skills/maintain-github/SKILL.md) · [`maintain-huggingface`](.agents/skills/maintain-huggingface/SKILL.md) |
+| 维护测试与文档、临时探索、评估技能 | [`maintain-optional`](.agents/skills/maintain-optional/SKILL.md) · [`maintain-tmp`](.agents/skills/maintain-tmp/SKILL.md) · [`maintain-skill`](.agents/skills/maintain-skill/SKILL.md) |
+
+## 使用示例
+
+### SAM2 整理前后
+
+对照[上游仓库](https://github.com/facebookresearch/sam2)和 [SAM2 模板](src/harness/projects/templates/sam2/)。模板将上游实现保留在 `third_party/`，并分别组织数据适配器、模型设置和任务。下表两列独立列举部分路径。
+
+| 上游 SAM2 | EverResearch 模板 |
+| --- | --- |
+| `sam2/` | `base/` |
+| `training/` | `conf/` |
+| `sav_dataset/` | `datasets/` |
+| `checkpoints/` | `models/` |
+| `tools/` | `tasks/` |
+| `notebooks/` | `scripts/` |
+| | `third_party/` |
+
+### ExtractStructure
+
+让代理画出《Attention Is All You Need》中注意力机制与编码器、解码器之间的联系。[这项技能](.agents/skills/extract-structure/SKILL.md)会生成交互式结构图，下图是结果截图。
+
+![论文结构图](.agents/skills/extract-structure/assets/screenshots/attention-paper-structure.png)
+
+<a id="research-projects"></a>
+
+## 项目模板
+
+浏览 21 个[项目模板和维护记录](src/harness/projects/templates/README.md)。各项目所需的数据、权重与硬件请参阅对应的项目说明。
 
 | 项目 | 研究方向 |
 | --- | --- |
@@ -84,26 +170,24 @@ EverResearch 可以整理大多数开源 AI 项目。我们已在二十个科研
 | [Reasoning Gym](src/harness/projects/templates/reasoning_gym/) | 可自动判分的推理任务与语言模型评测 |
 | [Ai2 Safety Eval](src/harness/projects/templates/ai2_safety_eval/) | 模型安全分类与拒答评测 |
 | [MathVista](src/harness/projects/templates/math_vista/) | 视觉数学推理、本地生成与评分 |
+| [AgentFlow](src/harness/projects/templates/agentflow/) | 工具辅助推理、响应回放和 Flow-GRPO 训练预检 |
 
-[模板目录与各项目维护记录](src/harness/projects/templates/README.md)。
+训练示例见 [CUB-200](src/harness/projects/templates/cub/)，也可从 [GitHub Releases](https://github.com/OpenSAE/EverResearch/releases/latest) 下载 BirdStudy。
 
-完整训练示例 BirdStudy 可从 [GitHub Releases](https://github.com/OpenSAE/EverResearch/releases/latest) 下载。[英文 README 的 SAM2 对比](README.md#research-projects)展示了上游和整理后的目录用途。
+## 文档与贡献
 
-## 卸载
+- [代理插件](plugins/) · [命令行与 npm 安装器](plugins/installer/) · [源码构建与可选 MCP 集成](src/harness/utils/release/README.md)
+- [项目指南](src/harness/projects/README.md) · [操作与恢复](src/harness/projects/operations.md)
+- [贡献指南](CONTRIBUTING.md) · [更新记录](CHANGELOG.md) · [引用信息](CITATION.cff) · [GitHub Issues](https://github.com/OpenSAE/EverResearch/issues)
 
-1. 运行 `uv tool uninstall ever-research` 卸载终端工具。
-2. 在代理里移除插件。Claude Code 中运行 `/plugin uninstall ever-research@ever-research`，其他代理在各自的插件或扩展管理里移除。
-3. 删除默认缓存目录：
-   - Linux：`~/.cache/researchharness`
-   - macOS：`~/Library/Caches/researchharness`
-   - Windows：`%LOCALAPPDATA%\researchharness\researchharness\Cache` 和 `%LOCALAPPDATA%\researchharness\plugin-runtime`
-4. 对每个接入过的项目，完成下面三步：
-   - 在 `AGENTS.md` 中删除每个从 `<!-- everresearch:… -->` 到对应 `<!-- /everresearch:… -->` 的段落。旧段落使用 `researchharness` 前缀。保留文件中的其他内容。
-   - 在 `.gitignore` 中删除 EverResearch 添加的 `# EverResearch …` 注释和 `/.everresearch/…` 条目。
-   - 如果需要原始文件，先从 `.everresearch/backups/initial-setup.tar.gz` 中取出，再删除 `.everresearch/` 文件夹。
+<a id="卸载"></a>
 
-## 接下来
+[升级或卸载 EverResearch](src/harness/projects/installation.zh-CN.md)
 
-我们会改进实验设置和结果的并排对比，收集更多真实仓库来改善接入报告，并持续验证各代理的安装路径。欢迎在 [GitHub Issues](https://github.com/OpenSAE/EverResearch/issues)分享实验室里最想解决的问题。
+## 后续计划
 
-[项目维护指南](src/harness/projects/README.md) · [贡献说明](CONTRIBUTING.md) · [更新记录](CHANGELOG.md) · [引用信息](CITATION.cff) · [许可证](LICENSE)
+我们计划支持并排比较实验设置与结果，结合更多真实仓库改进接入报告，并持续测试不同代理的安装流程。
+
+## 许可证
+
+EverResearch 使用 [Apache 2.0 许可证](LICENSE)。第三方组件保留各自的许可证。

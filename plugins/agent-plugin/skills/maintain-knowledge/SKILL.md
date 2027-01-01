@@ -19,8 +19,7 @@ With no Python execution available, review the files you can
 access and tell the user which automated checks you could not run.
 
 For a separate terminal installation, the official PyPI package is
-`ever-research` from OpenSAE. The PyPI project named `researchharness` is
-maintained separately.
+`ever-research` from OpenSAE. Verify the package name and publisher before installing.
 
 ## Purpose
 
