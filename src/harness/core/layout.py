@@ -3,6 +3,7 @@
 Read-only check of project trees for maintenance processes and local commands, and determine layout using statements and directory names.
 """
 
+from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 import re
@@ -10,7 +11,8 @@ import tomllib
 
 import yaml
 
-from harness.projects.standalone.offline.check import project_paths
+from harness.projects.standalone.research import plugin_names
+from harness.projects.standalone.offline.check import RETIRED_ARCHIVES, check_history, project_paths
 
 from .naming import experiment_name_violation, is_configuration_file, path_name_violations, project_name_valid
 
@@ -21,7 +23,7 @@ PLAIN_NAME = r"[a-z]+(?:_[a-z]+)*"
 PURPOSE = (r"(?!(?:run|trial|experiment|default|output|test|job|untitled)(?:_?\d+)?(?:/|$))"
            r"[a-z]+(?:_[a-z]+){0,2}")
 EXECUTION_NAME = (r"(?!(?:run|trial|experiment|default|output|test|job|untitled|"
-                  r"artifacts|reports|logs|metadata|tmp|executions)(?:/|$))" + PLAIN_NAME)
+                  r"artifacts|reports|logs|metadata|tmp|executions)(?:/|$))" + rf"(?:{PLAIN_NAME}|(?:seed|fold|slice|batch_size|epoch|sample|region|replicate|trial)[_-][0-9]+)")
 CODE = rf"(?:{NAME}|__[a-z]+__)\.(?:py|pyi|sh|R|r|jl|rs|c|cc|cpp|h|hpp|cu|cuh|js|ts|m|ipynb)"
 SCRIPT = rf"{NAME}\.(?:py|sh|R|r|jl|js|ts|m|ipynb|sbatch)"
 CONFIG = rf"{NAME}\.(?:yaml|yml|toml|json)"
@@ -32,7 +34,6 @@ DOC_PAGES = (
 )
 PAYLOAD = r"[A-Za-z0-9][A-Za-z0-9_.+-]*"
 RESOURCE = rf"(?![^/]+\.(?:py|sh|R|r|jl|js|ts|m|ipynb|sbatch)$){PAYLOAD}"
-HISTORY_FILES = rf"assets/history_experiment/{NAME}/files"
 ROOT_FILES = (
     r"README\.md|AGENTS\.md|LICENSE(?:\.txt|\.md)?|NOTICE(?:\.txt|\.md)?|CITATION\.cff"
     r"|CHANGELOG\.md|CONTRIBUTING\.md|pyproject\.toml|setup\.(?:py|cfg)"
@@ -93,7 +94,7 @@ RULES = {
          rf"doc/code/{NAME}/(?:Makefile|make\.bat|requirements\.txt)",
          rf"doc/code/{NAME}/source(?:/[^/]+)*/[^/]+"),
     ),
-    "scripts": Rules((rf"scripts(?:/{NAME})*",), (rf"scripts(?:/{NAME})*/(?:{SCRIPT}|{CONFIG}|README\.md)",)),
+    "scripts": Rules((rf"scripts(?:/{NAME})*",), (rf"scripts(?:/{NAME})*/(?:{SCRIPT}|{CONFIG}|README\.md|__main__\.py|__init__\.py|requirements\.txt|{NAME}\.mplstyle)",)),
     "tests": Rules(
         (r"tests", rf"tests/(?:product|integration|fixtures)(?:/{NAME})*"),
         (r"tests/(?:test_[a-z][a-z0-9_]*\.py|conftest\.py|__init__\.py|README\.md)",
@@ -101,17 +102,19 @@ RULES = {
          rf"tests/fixtures(?:/{NAME})*/{PAYLOAD}"),
     ),
     "assets": Rules(
-        (rf"assets(?:/{NAME}){{0,2}}", rf"assets/{NAME}/{NAME}/(?:files(?:/{NAME})*|scripts(?:/{NAME})*)",
-         rf"{HISTORY_FILES}(?:/[^/]+)*"),
+        (rf"assets(?:/{NAME}){{0,2}}", rf"assets/{NAME}/{NAME}/(?:files(?:/{NAME})*|scripts(?:/{NAME})*)"),
         (r"assets/README\.md", rf"assets/{NAME}/{NAME}/README\.md",
          rf"assets/{NAME}/{NAME}/files(?:/{NAME})*/{RESOURCE}",
-         rf"assets/{NAME}/{NAME}/scripts(?:/{NAME})*/{SCRIPT}",
-         rf"{HISTORY_FILES}(?:/[^/]+)*/[^/]+"),
+         rf"assets/{NAME}/{NAME}/scripts(?:/{NAME})*/{SCRIPT}"),
     ),
     # The project owns the checkout location. Upstream owns names inside it.
     "third_party": Rules((r"third_party", rf"third_party/{PAYLOAD}(?:/[^/]+)*"),
                          (r"third_party/README\.md", rf"third_party/{PAYLOAD}(?:/[^/]+)*/[^/]+")),
-    "tmp": Rules((r"tmp", rf"tmp/{NAME}(?:/{PAYLOAD})*"), (rf"tmp/{NAME}(?:/{PAYLOAD})*/{PAYLOAD}",)),
+    "tmp": Rules(
+        (r"tmp", rf"tmp/{NAME}(?:/{PAYLOAD})*"),
+        (rf"tmp/{NAME}(?:/{PAYLOAD})*/{PAYLOAD}",
+         rf"tmp/restored_runs/[a-f0-9]{{32}}/(?:{PAYLOAD}/)+__[a-z]+__\.py"),
+    ),
 }
 
 EXPECTED = {
@@ -181,6 +184,11 @@ def registered_catalogs(root, remember, paths=None):
             if (paths is None or catalog in paths) and catalog.is_file():
                 catalogs.setdefault(role, []).extend(preset_names(catalog, role))
                 break
+    for role, folder in COMPONENTS.items():
+        plugin = root / folder / "plugins.py"
+        if ((paths is None or plugin in paths) and plugin.is_file()
+                and plugin.resolve() == plugin):
+            catalogs.setdefault(role, []).extend(sorted(plugin_names(plugin, role)))
     return catalogs
 
 
@@ -238,6 +246,8 @@ def experiment_rules(root, *, remember=None, catalogs=None):
         output = rf"{run}/(?:artifacts|logs|reports|metadata|tmp)"
         directories.update((task, study, role, rf"{role}/executions", execution, output,
                             rf"{output}(?:/{PAYLOAD})+"))
+        directories.add(rf"{run}/\.hydra")
+        files.add(rf"{run}/\.hydra/(?:config|hydra|overrides)\.yaml")
         files.update((rf"{run}/(?:README\.md|recipe\.toml|config\.(?:yaml|yml|toml|json)|manifest\.json)",
                       rf"{output}(?:/{PAYLOAD})*/{PAYLOAD}"))
     return Rules(tuple(directories), tuple(files), dataset_prefixes, model_prefixes, frozenset(tasks))
@@ -272,6 +282,8 @@ def checkable_name(parts, is_directory):
     }:
         return False
     if len(parts) == 1 or top in {"third_party", "tmp"}:
+        return False
+    if parts == ["assets", "model", "ckpt"]:
         return False
     if top == "assets" and len(parts) > 3:
         return parts[3] == "scripts" and len(parts) > 4
@@ -309,13 +321,44 @@ def project_name_suggestions(root, *, remember=None):
     }]
 
 
+def summarize(report):
+    """Aggregate dependent diagnostics by invalid ancestor or owning execution."""
+    grouped = Counter()
+    for item in report["violations"]:
+        path, rule = item["path"], item["rule"]
+        match = re.match(r"Unrecognized experiment directory: ([^:]+?)\. ", item["expected"])
+        if match:
+            prefix = path.partition("experiment/")[0]
+            path = prefix + match[1]
+        elif rule == "experiment" and "/executions/" in path:
+            prefix, _, tail = path.partition("/executions/")
+            path = prefix + "/executions/" + tail.split("/")[0]
+        elif rule.startswith("output_"):
+            path = re.split(r"/(?:artifacts|reports)/", path)[0]
+        elif rule in ("assets", "scripts"):
+            path = path.rsplit("/", 1)[0]
+        grouped[rule, path] += 1
+    report["summary"] = {
+        "by_rule": dict(Counter(v["rule"] for v in report["violations"])),
+        "groups": [dict(rule=r, path=p, count=n) for (r, p), n in grouped.most_common()],
+    }
+    return report
+
+
 def check_layout(root, *, remember=None, paths=None):
-    """Return concrete path failures for an absolute or relative project root."""
+    """Check each project layout with its own component registrations."""
+    root = Path(root).resolve(strict=True)
+    if paths is None:
+        paths = project_paths(root)
+    report = single_layout(root, remember=remember, paths=paths)
+    return summarize(check_history(root, paths, report, lambda child: check_layout(child, remember=remember)))
+
+
+def single_layout(root, *, remember, paths):
+    """Check one project before aggregating the requested inspection across its history."""
     root = Path(root).resolve(strict=True)
     if not root.is_dir():
         raise ValueError(f"Expected a project directory: {root}")
-    if paths is None:
-        paths = project_paths(root)
     configuration_owners = {"base", "scripts", *COMPONENTS.values()}
     rules = dict(RULES)
     catalogs = registered_catalogs(root, remember, paths)
@@ -344,6 +387,9 @@ def check_layout(root, *, remember=None, paths=None):
             top = relative.split("/", 1)[0]
             is_directory = entry.is_dir()
             inspected += 1
+            # The project checker owns these boundaries, including retired archive names.
+            if parent == "assets" and (entry.name == "history" or entry.name in RETIRED_ARCHIVES):
+                continue
             if not parent and not is_directory:
                 if not re.fullmatch(ROOT_FILES, entry.name):
                     fail(relative, "root_file", "Keep project documentation, build files, and public entry points at the project root.")
@@ -373,6 +419,9 @@ def check_layout(root, *, remember=None, paths=None):
             registered_name = (component or component_config) and (
                 entry.stem.lower() in proper_names.get(owner, ())
             )
+            if (top == "scripts" and len(parts) >= 3 and not is_directory
+                    and (root / "tasks" / parts[1]).is_dir()):
+                registered_name = entry.stem.lower() in set().union(*proper_names.values())
             if checkable_name(parts, is_directory) and not (fixed_file or registered_name):
                 allow_digits = (
                     is_directory and (component or component_config)

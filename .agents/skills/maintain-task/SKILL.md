@@ -13,7 +13,17 @@ Keep the project's scientific tasks runnable through their public entry points. 
 
 Use this skill to add a task, change its algorithm, parameters, checks, metrics, or outputs, or remove a mode or output. Start with the project's `AGENTS.md`, README, or operating guide. Identify the selected data and model, the task's computation, and the readers that depend on its results. Check those readers when changing or removing an output.
 
+For count-based metrics validate integer counts, compatible shapes, nonnegative totals and bounds on component counts before division. Distinguish a valid zero denominator from invalid input. In label-space change plans trace the automatic precheck, output dimensions, per-class metric semantics and old-mode regression checks.
+
 The [task procedures](references/procedures.md) explain task structure and the workflow for each kind of change.
+
+## Choose the task procedure
+
+| Requested outcome | Follow | Verify |
+| --- | --- | --- |
+| Add, change, or remove training, evaluation, inference, or a metric | [Add a task](references/procedures.md#add-a-task), [modify](references/procedures.md#modify), or [remove](references/procedures.md#remove) | Trace the public task entry through registration, component selection, and result handling. |
+| Add, change, or diagnose the automatic gate before a formal task | [Bounded task precheck](references/procedures.md#run-a-bounded-precheck-for-every-task) | Check the selected task and inputs through the normal precheck entry. |
+| Run or recover an experiment using an existing task | [maintain-experiment](../maintain-experiment/SKILL.md) | Use its run, recovery, or result-reading procedure. |
 
 ## Check project maintenance before editing
 

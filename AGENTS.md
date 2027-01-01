@@ -18,6 +18,7 @@ Before starting a task listed below, read and follow the linked skill. A request
 | Add, change, or remove a model, variant, initialization, or checkpoint loading | [`maintain-model`](.agents/skills/maintain-model/SKILL.md) |
 | Add, change, or remove training, evaluation, inference, a metric, or an automatic precheck | [`maintain-task`](.agents/skills/maintain-task/SKILL.md) |
 | Add, remove, or change a reusable configuration option, default, or preset | [`maintain-conf`](.agents/skills/maintain-conf/SKILL.md) |
+| Select a research profile, check inputs or recover a run | [`maintain-env`](.agents/skills/maintain-env/SKILL.md) |
 | Run, resume, reproduce, or inspect an experiment using the available tasks and settings | [`maintain-experiment`](.agents/skills/maintain-experiment/SKILL.md) |
 | Review, debug, or refactor code and trace the affected callers | [`maintain-code`](.agents/skills/maintain-code/SKILL.md) |
 | Write a reusable helper or plot, add a regression test, or update docs or assets | [`maintain-optional`](.agents/skills/maintain-optional/SKILL.md) |

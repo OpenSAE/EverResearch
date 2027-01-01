@@ -7,10 +7,14 @@ import json
 from pathlib import Path
 import shutil
 
+import pytest
+
 from harness.cli import main
+from harness.distribution import GUIDES
 
 
-TEMPLATE = Path(__file__).resolve().parents[1] / "projects/templates/cub"
+TEMPLATE = Path(__file__).resolve().parents[3] / GUIDES["example"]
+requires_template = pytest.mark.skipif(not TEMPLATE.is_dir(), reason="local CUB template unavailable")
 
 
 def check(root, capsys, status):
@@ -49,30 +53,34 @@ def test_layout_accepts_documentation_build_sources_under_named_site(capsys, tmp
     assert {item["path"] for item in violations} == {"doc/Unowned.rst"}
 
 
-def test_layout_preserves_original_paths_inside_historical_runs(capsys, tmp_path):
+def test_history_checks_each_project_layout(capsys, tmp_path):
     root = tmp_path / "ContextMemory"
-    archive = root / "assets/history_experiment/archived_results"
-    original = archive / "files/A0_1/S1 (baseline)/TrainRun.py"
-    original.parent.mkdir(parents=True)
-    original.touch()
-    readme = archive / "README.md"
-    readme.touch()
+    history = root / "assets/history"
+    project = history / "OriginalProject"
+    for relative in ("main.py", "conf/config.yaml", "base/runtime/paths.py",
+                     "scripts/analysis/report.py", "tests/test_old.py"):
+        path = project / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.touch()
+    (history / "README.md").touch()
     check(root, capsys, 0)
 
-    readme.unlink()
-    outside = root / "assets/evaluation/reference_schema/files"
-    outside.mkdir(parents=True)
-    (outside.parent / "README.md").touch()
-    (outside / "TrainRun.py").touch()
-    (root / "experiment/unknown_dataset").mkdir(parents=True)
+    (project / "unexpected.py").touch()
+    (history / "main.py").touch()
+    (history / "linked").symlink_to(root, target_is_directory=True)
+    for name in ("history_experiment", "project_history"):
+        (root / "assets" / name).mkdir()
     report = check(root, capsys, 1)
     assert {item["path"]: item["rule"] for item in report["violations"]} == {
-        "assets/history_experiment/archived_results/README.md": "asset_description",
-        "assets/evaluation/reference_schema/files/TrainRun.py": "assets",
-        "experiment/unknown_dataset": "experiment",
+        "assets/history/OriginalProject/unexpected.py": "root_file",
+        "assets/history/main.py": "history_project",
+        "assets/history/linked": "history_project",
+        "assets/history_experiment": "history_project",
+        "assets/project_history": "history_project",
     }
 
 
+@requires_template
 def test_template_checkout_suggests_a_project_name(capsys, monkeypatch, tmp_path):
     monkeypatch.chdir(tmp_path)
     report = check(TEMPLATE, capsys, 0)
@@ -81,6 +89,7 @@ def test_template_checkout_suggests_a_project_name(capsys, monkeypatch, tmp_path
     assert {item["rule"] for item in report["suggestions"]} == {"project_name"}
 
 
+@requires_template
 def test_layout_rejects_and_recovers_at_each_level(capsys, tmp_path):
     root = tmp_path / "BirdClassification"
     shutil.copytree(TEMPLATE, root, ignore=shutil.ignore_patterns(".*", "__pycache__"))
@@ -174,3 +183,16 @@ def test_layout_suggests_project_names_and_enforces_child_names(capsys, tmp_path
     (named_root / "tests").mkdir()
     (named_root / "tests/test_nlp.py").touch()
     assert {v["path"]: v["rule"] for v in check(named_root, capsys, 1)["violations"]} == invalid
+
+
+def test_recovered_python_packages_preserve_module_names(capsys, tmp_path):
+    root = tmp_path / "Example"
+    path = root / "tmp/restored_runs" / ("a" * 32) / "tasks/example/__init__.py"
+    path.parent.mkdir(parents=True)
+    path.touch()
+    check(root, capsys, 0)
+    for directory in ("tmp/local_notes", "tmp/restored_runs/unregistered/tasks"):
+        invalid = root / directory / "__init__.py"
+        invalid.parent.mkdir(parents=True)
+        invalid.touch()
+    assert len(check(root, capsys, 1)["violations"]) == 2

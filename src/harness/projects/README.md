@@ -12,8 +12,8 @@ Use this guide for project setup, structural maintenance, and verification. Each
 - [Project layout and naming](#project-layout) explains which files belong where and how to interpret checker findings.
 - [Run and accept](#project-execution) covers prechecks, experiment records, and verification.
 - [Project documentation](#project-documentation) explains what each project page should cover.
-- The [CUB-200 example](templates/cub/README.md) shows how configuration, components, prechecks, and results work together.
-- The [project templates](templates/README.md) provide additional examples of project layouts and entry points.
+- The [CUB-200 example](../../evaluation/templates/cub/README.md) shows how configuration, components, prechecks, and results work together.
+- The [project templates](../../evaluation/templates/README.md) provide additional examples of project layouts and entry points.
 
 <a id="project-setup"></a>
 
@@ -81,7 +81,9 @@ Setup reads the previous mode when migrating an existing checkout to `.everresea
 
 A project without a mode file can continue using the older registration workflow with `rh projects set <project-id> --skills on/off`. With skills enabled, the managed section in `AGENTS.md` links to the central originals. With skills disabled, it points to the project's own maintenance instructions. The project uses `.agents/skills/` for its own skills.
 
-Setup and synchronization refresh the same search guidance in the project's `AGENTS.md` in either mode. The [CUB maintenance instructions](templates/cub/AGENTS.md) show how to choose the mode and run the status and check commands. Projects can distribute the offline launcher and guide or generate them during setup. Keep machine-local mode files, connection records and backups out of Git. Installation and research dependencies are described in the project's own documentation.
+Managed agents register the goal, skills, files, commands and verification before acting. The [operation and host procedure](operations.md#enforce-agent-operations) explains how to configure the trusted tool boundary and verify access for project agents. Refresh existing managed checkouts in their current mode. A launcher alone covers only operations routed through it.
+
+Setup and synchronization refresh the same search guidance in the project's `AGENTS.md` in either mode. The [CUB maintenance instructions](../../evaluation/templates/cub/AGENTS.md) show how to choose the mode and run the status and check commands. Projects can distribute the offline launcher and guide or generate them during setup. Keep machine-local mode files, connection records and backups out of Git. Installation and research dependencies are described in the project's own documentation.
 
 <a id="project-publishing"></a>
 
@@ -279,11 +281,11 @@ The script directory is organized according to the user's operating organization
 | One run `config.yaml` or the configuration format used for the item | Configure successfully after parsing | Saves the configuration with the default, selected components and overwhelms. The running list points to the file. |
 | One run `metadata/` | When a run result to be handed over | The `manifest.json` is the default reading portal, which can register the equivalent path. Configure, precheck back, place the environment record here or quote from the list. |
 | One run `reports/`, `logs/`, `artifacts/`, `tmp/` | When corresponding output is available | Readable reports, process logs, usable products, and temporary materials are assigned separately. |
-| `assets/history_experiment/<result-name>/` | Keep existing experiments or demonstrations | `README.md` Description of uses, sources and modes of reading.`files/` Keeps an internal directory, filename and source-code snapshot of the frozen original. `experiment/` Operation through identity, effective configuration and product inspection. |
+| `assets/history/<project-name>/` | Keep each retired project together with its code, entry points, documentation and results | This is the sole history location. Each child is a project root. Layout and project checks recurse with the same rules as a standalone check and report each finding relative to the parent. An optional `assets/history/README.md` lists the projects. |
 | `.everresearch/project.yaml`、`.everresearch/central.json` | When using the respective access function | The project is subject to a central project order. |
 | `.agents/skills/<skill-name>/` | When there's a project with skills, | The project maintains its own skills, each of which provides `SKILL.md`. |
 
-Use descriptive lowercase words separated by underscores for project-defined component names, directories, and Python files. Preserve upstream filenames and public interface names. Every experiment directory segment and output filename stem uses at least one complete English word. Keep dates, times, hashes, and execution identifiers in the run record. Use the descriptive `execution_name` for an optional run directory. The metadata field `run_id` may hold a timestamp or UUID. Use the [CUB layout example](templates/cub/doc/code/development/layout.md) to compare the proposed paths with the existing layout.
+Use descriptive lowercase words separated by underscores for project-defined component names, directories, and Python files. Preserve upstream filenames and public interface names. Every experiment directory segment and output filename stem uses at least one complete English word. Keep dates, times, hashes, and execution identifiers in the run record. Use the descriptive `execution_name` for an optional run directory. The metadata field `run_id` may hold a timestamp or UUID. Use the [CUB layout example](../../evaluation/templates/cub/doc/code/development/layout.md) to compare the proposed paths with the existing layout.
 
 The project allows a stable match between the public component identifier and the disk spelling. Read the corresponding rules for writing the statement of the oral re-entry project, and run the list to save the actual component identifier. Select the same path from the same component for acceptance.
 
@@ -303,7 +305,7 @@ The project's dependency list is placed in the official position, and the interp
 | When did the two uses become independent missions? | The SAM2 image partition and video tracking are located at `tasks/image_segmentation/` and `tasks/video_segmentation/`, respectively, and are responsible for their respective input and operation. |
 | Where are the tests written? Where are the results read? | The CUB `tests/test_workflow.py` checks existing accesses and results; the `runtime/records.py` registration run report, `inspect` is read from the running directory. The SAM2 image reasoning and video tracking tests are named after each other. |
 
-[CUB Example of Engineering Work](templates/cub/doc/code/development/engineering.md)Use the actual source code for the classification items and the results portal to explain how the functions are classified, accessed and validated, and apply to the performance against the request for the performance or maintenance of the function. [Catalogue of scientific project templates](templates/README.md) Find, the template directory provides a copyable source code, configuration, and running access, which is suitable for selecting a similar reference item.
+[CUB Example of Engineering Work](../../evaluation/templates/cub/doc/code/development/engineering.md)Use the actual source code for the classification items and the results portal to explain how the functions are classified, accessed and validated, and apply to the performance against the request for the performance or maintenance of the function. [Catalogue of scientific project templates](../../evaluation/templates/README.md) Find, the template directory provides a copyable source code, configuration, and running access, which is suitable for selecting a similar reference item.
 
 <a id="project-execution"></a>
 
@@ -311,7 +313,7 @@ The project's dependency list is placed in the official position, and the interp
 
 ### Synchronize protocols with reference items
 
-This agreement is updated at the same time as the [reference item](templates/cub/README.md)]. The project provides a runable CUB-200 classification and project maintenance sample, which applies to learning layouts, the purpose of the certification agreement and the reference establishment project.
+This agreement is updated at the same time as the [reference item](../../evaluation/templates/cub/README.md)]. The project provides a runable CUB-200 classification and project maintenance sample, which applies to learning layouts, the purpose of the certification agreement and the reference establishment project.
 
 - Syncs the actual directories, entry points, references and layout tables in the templates when the directory or naming rules are updated.
 - Synchronizes the examples of the code, configuration or real product that is responsible for in the template when running, checking or updating the rules for data handover.
@@ -365,7 +367,7 @@ Precheck compares the current configuration with the candidate under the same in
 
 The report provides the current configuration, candidate configuration, phase cost, revenue, decision and reason. The reasons for rejecting a candidate that has not been adopted are used for formal implementation. When a recommendation is introduced through a configuration or registered strategy, the running list records the actual use value. Checks the model, tasks, size of input and environmental conditions that affect the return and correctness prior to the reuse result.
 
-The full process is demonstrated by comparing the number of work processes with the reference items. The normal entry is used to pre-screen the performance, report the baseline bottlenecks, and then give a candidate for the formulation. [Example of Engineering Work](templates/cub/doc/code/development/engineering.md),For expansive precheck and review results.
+The full process is demonstrated by comparing the number of work processes with the reference items. The normal entry is used to pre-screen the performance, report the baseline bottlenecks, and then give a candidate for the formulation. [Example of Engineering Work](../../evaluation/templates/cub/doc/code/development/engineering.md),For expansive precheck and review results.
 
 ### Environmental information
 

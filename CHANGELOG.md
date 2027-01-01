@@ -2,6 +2,14 @@
 
 This file records user-facing changes to EverResearch. See [GitHub Releases](https://github.com/OpenSAE/EverResearch/releases) for published installers and checksums.
 
+## 0.4.0
+
+- Register agent operations with the project launcher. Review scoped reads, writes, backups, commands and completion in the operation log.
+- Select approved research profiles by input or task. Capture source, configuration, runtime details and output hashes for successful and failed runs.
+- Inspect NumPy and HDF5 schemas, verify archived outputs, and recover a working copy for further analysis.
+- Move existing products with a checked migration plan. Check each historical project independently under assets/history/.
+- Upgrade existing projects with `rh projects setup-maintenance <path>`. Review preserved files before continuing. Supervised computation requires a trusted research policy and Linux Landlock support.
+
 ## 0.3.2
 
 - Add the eight-dimension answering guide to project maintenance and agent plugins.

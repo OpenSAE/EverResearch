@@ -7,10 +7,14 @@ import json
 from pathlib import Path
 import shutil
 
+import pytest
+
 from harness.cli import main
+from harness.distribution import GUIDES
 
 
-TEMPLATE = Path(__file__).resolve().parents[1] / "projects/templates/cub"
+TEMPLATE = Path(__file__).resolve().parents[3] / GUIDES["example"]
+requires_template = pytest.mark.skipif(not TEMPLATE.is_dir(), reason="local CUB template unavailable")
 
 
 def write(root, relative, source):
@@ -44,6 +48,7 @@ def test_project_check_requires_real_components_and_counts_deep_files(tmp_path, 
                 if item["rule"] == "required_directory") == "Missing required directory: datasets/"
 
 
+@requires_template
 def test_reference_component_split_passes_project_check(tmp_path, capsys):
     root = tmp_path / "ImageClassification"
     shutil.copytree(
@@ -60,6 +65,46 @@ def test_reference_component_split_passes_project_check(tmp_path, capsys):
     root = root.rename(root.with_name("bird-study"))
     assert main(["projects", "project", "check", str(root), "--strict"]) == 0
     assert "Optional: For a new project" in capsys.readouterr().out
+
+
+def test_history_project_matches_standalone_acceptance(tmp_path, capsys):
+    from harness.projects.standalone.offline.check import check as offline_check
+
+    def inspect(directory, status):
+        assert main(["projects", "project", "check", str(directory), "--json"]) == status
+        return json.loads(capsys.readouterr().out)
+
+    root = tmp_path / "ContextMemory"
+    for path in ("base/runtime.py", "datasets/corpus/read.py", "models/encoder/model.py",
+                 "tasks/embedding/task.py", "tasks/precheck/task.py"):
+        write(root, path, "def process(value):\n    return value.copy()\n")
+    write(root, "conf/config.yaml", "task: embedding\n")
+    write(root, "doc/environment/README.md", "Use Python.\n")
+    write(root, "doc/README.md", "[Environment](environment/README.md)\n")
+    copy = tmp_path / "PreviousStudy"
+    shutil.copytree(root, copy)
+    project = root / "assets/history/PreviousStudy"
+    shutil.copytree(copy, project)
+    assert inspect(root, 0)["components"] == inspect(project, 0)["components"]
+    assert offline_check(root)["passed"]
+
+    (project / "tasks/precheck/task.py").unlink()
+    (project / "doc/environment/README.md").unlink()
+    write(project, "conf/config.yaml", "")
+    write(project, "bad.py", "")
+    write(project, "assets/history/EarlierStudy/README.md", "Only a description")
+    for check in (lambda directory: inspect(directory, 1), offline_check):
+        original = check(project)
+        parent = check(root)
+        assert not parent["passed"]
+        assert parent["violations"] == [
+            {**issue, "path": "assets/history/PreviousStudy/" + issue["path"]}
+            for issue in original["violations"]
+        ]
+    assert {"precheck_implementation", "configuration_entry", "environment_documentation",
+            "root_file", "required_directory"} <= {
+        issue["rule"] for issue in inspect(root, 1)["violations"]
+    }
 
 
 def test_project_check_accepts_structured_project(tmp_path, capsys):
@@ -193,6 +238,7 @@ def test_unconfigured_project_defaults_to_a_read_only_onboarding_report(tmp_path
     assert "Project check found" in capsys.readouterr().out
 
 
+@requires_template
 def test_project_check_uses_git_source_scope(tmp_path, capsys):
     import subprocess
 
@@ -215,6 +261,7 @@ def test_project_check_uses_git_source_scope(tmp_path, capsys):
     assert {item["path"] for item in result["violations"]} == {"legacy", "unregistered"}
 
 
+@requires_template
 def test_registered_experiment_components_allow_research_identifiers(tmp_path, capsys):
     root = tmp_path / "ImageClassification"
     shutil.copytree(TEMPLATE, root, ignore=shutil.ignore_patterns(".*", "__pycache__", "experiment"))

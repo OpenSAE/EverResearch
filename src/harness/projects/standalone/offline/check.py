@@ -14,6 +14,7 @@ import tomllib
 
 PROJECT = Path(__file__).absolute().parents[2]
 REQUIRED = {"base", "datasets", "models", "tasks", "conf", "doc"}
+RETIRED_ARCHIVES = ("history_experiment", "project_history")
 OPTIONAL = {"experiment", "tests", "scripts", "assets", "tmp", "third_party"}
 ROOT_FILES = {
     "README.md", "AGENTS.md", "LICENSE", "LICENSE.txt", "LICENSE.md",
@@ -45,22 +46,63 @@ def project_paths(root):
     return paths
 
 
-def check():
+def check_history(root, paths, report, inspect):
+    """Apply the same checker to each historical project and report parent-relative paths."""
+    assets = root / "assets"
+    if assets.is_symlink() or not assets.is_dir():
+        return report
+
+    def fail(path, message):
+        issue = {"path": path.relative_to(root).as_posix(), "rule": "history_project"}
+        if "project" in report:
+            issue["expected"] = message
+        report["violations"].append(issue)
+
+    for name in RETIRED_ARCHIVES:
+        old = assets / name
+        if (paths is None or old in paths) and (old.exists() or old.is_symlink()):
+            fail(old, "Consolidate historical material under assets/history/<project-name>/.")
+    history = assets / "history"
+    if history.is_symlink() or (history.exists() and not history.is_dir()):
+        if paths is None or history in paths:
+            fail(history, "Use a real directory for assets/history/.")
+    elif history.is_dir():
+        for child in sorted(history.iterdir()):
+            if (paths is not None and child not in paths) or child.name.startswith(".") or child.name == "__pycache__":
+                continue
+            if child.name == "README.md" and child.is_file() and not child.is_symlink():
+                continue
+            if child.is_symlink() or not child.is_dir():
+                fail(child, "Place a project directory or the README.md index here.")
+                continue
+            result = inspect(child)
+            prefix = child.relative_to(root)
+            for key in ("violations", "suggestions", "directory_reviews"):
+                for item in result.get(key, []):
+                    report[key].append({**item, "path": (prefix / item["path"]).as_posix()})
+            if "checked" in report:
+                report["checked"] += result["checked"]
+    report["violations"].sort(key=lambda item: (item["path"], item["rule"]))
+    report["passed"] = not report["violations"]
+    return report
+
+
+def check(root=PROJECT):
     problems = []
-    paths = project_paths(PROJECT)
+    paths = project_paths(root)
 
     def included(path):
         return paths is None or path in paths
 
     def fail(path, rule):
-        problems.append({"path": path.relative_to(PROJECT).as_posix(), "rule": rule})
+        problems.append({"path": path.relative_to(root).as_posix(), "rule": rule})
 
     for name in sorted(REQUIRED):
-        path = PROJECT / name
+        path = root / name
         if path.is_symlink() or not path.is_dir():
             fail(path, "required_directory")
 
-    for path in sorted(PROJECT.iterdir()):
+    for path in sorted(root.iterdir()):
         if not included(path) or path.name.startswith(".") or path.name == "__pycache__":
             continue
         if path.is_symlink():
@@ -73,13 +115,13 @@ def check():
               and not (path.name.startswith("requirements") and path.suffix == ".txt")):
             fail(path, "root_file")
 
-    conf = PROJECT / "conf"
+    conf = root / "conf"
     if not conf.is_symlink() and conf.is_dir():
         if not any(included(p) and p.stem == "config" and p.suffix in CONFIG_SUFFIXES
                    and not p.is_symlink() and p.is_file() for p in conf.iterdir()):
             fail(conf, "configuration_entry")
 
-    doc = PROJECT / "doc"
+    doc = root / "doc"
     if not doc.is_symlink() and doc.is_dir():
         for name in ("README.md", "environment/README.md"):
             path = doc / name
@@ -87,7 +129,7 @@ def check():
                 fail(path, "required_documentation")
 
     for top in ("base", "tasks", "scripts", "tests"):
-        tree = PROJECT / top
+        tree = root / top
         if tree.is_symlink() or not tree.is_dir():
             continue
         pending = [tree]
@@ -105,7 +147,8 @@ def check():
             if files > 15:
                 fail(directory, "direct_file_count")
 
-    return {"mode": "offline", "passed": not problems, "violations": problems}
+    report = {"mode": "offline", "passed": not problems, "violations": problems}
+    return check_history(root, paths, report, check)
 
 
 def main():

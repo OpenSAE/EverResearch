@@ -182,3 +182,79 @@ def test_experiment_accepts_study_and_named_execution_paths(tmp_path, capsys):
     for command in ("layout", "experiment"):
         assert main(["projects", command, "check", str(root)]) == 0
         assert json.loads(capsys.readouterr().out)["violations"] == []
+
+
+def test_registered_aliases_scientific_names_and_log_protocol(tmp_path):
+    from harness.core.layout import check_layout
+    from harness.core.experiment import check_experiment
+    root = tmp_path / "MappingProject"
+    for folder in ("datasets/sample", "models/mapping", "tasks/mapping", "scripts/mapping", "scripts/fig2"):
+        (root / folder).mkdir(parents=True)
+    (root / "models/plugins.py").write_text(
+        'raise AssertionError("do not import")\nfor name in ("xqzv", "yzfk"):\n    register_model(name, handler)\n')
+    for name in ("mapping/xqzv.py", "mapping/requirements.txt", "fig2/__main__.py",
+                 "fig2/paper.mplstyle", "fig2/fig2d_malat1.py"):
+        (root / "scripts" / name).touch()
+    run = root / "experiment/sample/xqzv/mapping/parameter_comparison/executions/seed-1"
+    for folder in ("metadata", "artifacts/batch_size_2048", "logs/tensorboard", ".hydra"):
+        (run / folder).mkdir(parents=True)
+    (run / ".hydra/config.yaml").touch()
+    (run / "logs/tensorboard/events.out.tfevents.1795178054.host.123.0").touch()
+    (run / "metadata/config.json").write_text(json.dumps(dict(dataset="sample", model="xqzv", task="mapping")))
+    output = "artifacts/batch_size_2048/slice_78_ig.npz"
+    (run / output).touch()
+    manifest = dict(run_id="one", subname="parameter_comparison", execution_name="seed-1",
+                    status="succeeded", effective_config="metadata/config.json", outputs={"slice_78_ig":output})
+    (run / "metadata/manifest.json").write_text(json.dumps(manifest))
+    for check in (check_layout, check_experiment):
+        assert check(root)["violations"] == []
+    (root / "models/plugins.py").write_text("")
+    assert check_experiment(root)["summary"]["by_rule"] == {"run_identity": 1, "name_english_word": 1}
+    assert check_layout(root)["summary"]["groups"][0]["count"] > 5
+    manifest["outputs"] = {"mismatch":output}
+    (run / "metadata/manifest.json").write_text(json.dumps(manifest))
+    assert check_experiment(root)["summary"]["by_rule"] == {"run_identity":1, "output_name":1, "name_english_word":1}
+
+
+def test_shared_parent_preserves_legacy_discovery_and_failed_evidence(tmp_path):
+    from harness.core.experiment import check_experiment
+    root = tmp_path / "SampleProject"
+    prepare_saved_runs(root)
+    task = root / "experiment/cub200/small_cnn/classification"
+    (task / "metadata").mkdir()
+    run = task / "seed_comparison/executions/seed_42"
+    run.mkdir(parents=True)
+    (run / "config.json").write_text("{}")
+    (run / "completed.json").write_text("{}")
+    report = check_experiment(root)
+    assert report["runs"] == 4
+    assert report["summary"]["by_rule"] == {"shared_results":1, "run_manifest":1}
+    assert len(report["migration_review"]) == 1
+    (run / "manifest.json").write_text(json.dumps(dict(status="failed", effective_config="missing.yaml")))
+    counts = check_experiment(root)["summary"]["by_rule"]
+    assert counts["effective_config"] == 1 and "outputs" not in counts
+
+
+def test_inline_output_groups_and_member_integrity(tmp_path):
+    from harness.core.experiment import check_experiment
+    from hashlib import sha256
+    root = tmp_path / "SampleProject"
+    prepare_saved_runs(root)
+    run = root / "experiment/cub200/small_cnn/classification/scratch_baseline/scratch_training"
+    path = run / "metadata/manifest.json"
+    manifest = json.loads(path.read_text())
+    group = {}
+    for name in ("fold_1", "fold_2", "batch_size_2048"):
+        member = f"artifacts/{name}/best.ckpt"
+        (run / member).parent.mkdir()
+        (run / member).write_bytes(b"weights")
+        group[member] = sha256(b"weights").hexdigest()
+    manifest["output_groups"] = {"weights":group}
+    path.write_text(json.dumps(manifest))
+    assert check_experiment(root)["passed"]
+    (run / member).write_bytes(b"changed")
+    assert "output_group" in check_experiment(root)["summary"]["by_rule"]
+    assert "output_unlisted" not in check_experiment(root)["summary"]["by_rule"]
+    (run / member).unlink()
+    (run / member).symlink_to(run / "artifacts/model.pt")
+    assert "output_group" in check_experiment(root)["summary"]["by_rule"]

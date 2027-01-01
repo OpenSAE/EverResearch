@@ -199,6 +199,19 @@ def check_release(release, work):
     preview = run(rh, "projects", "project", "check", mixed)
     if "Paste into your agent" not in preview:
         raise ValueError("The installed CLI did not show the onboarding report")
+    online = work / "OnlineStudy"
+    online.mkdir()
+    (online / "README.md").write_text("Verify installed skill routing.", encoding="utf-8")
+    run(rh, "projects", "setup-maintenance", online, "--online")
+    launcher = online / ".everresearch/maintain.py"
+    run(python, "-IS", launcher, "status")
+    run(python, "-IS", launcher, "guide")
+    registration = run(python, "-IS", launcher, "begin", "maintain-project", "maintain-env",
+                       "--purpose", "Check installed routing", "--verify", "Read project instructions")
+    operation = registration.split("Operation: ")[-1].strip()
+    if "Verify installed skill routing." not in run(python, "-IS", launcher, "read", operation, "README.md"):
+        raise ValueError("Installed online readback failed.")
+    run(python, "-IS", launcher, "finish", operation, "--result", "Readback confirmed")
     data = mixed / "sample.npy"
     data.write_bytes(b"example dataset")
     setup = json.loads(run(rh, "projects", "setup-maintenance", mixed))

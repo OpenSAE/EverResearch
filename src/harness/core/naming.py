@@ -45,6 +45,8 @@ def path_name_violations(entry, is_directory, *, allow_digits=False):
     name = entry.name if is_directory else entry.stem
     if not is_directory and name.startswith("test_"):
         name = name.removeprefix("test_")
+    if scientific_name(name):
+        return
     if not allow_digits and re.search(r"[0-9]", name):
         yield "name_digits", "Use descriptive words without digits here. Registered dataset and model names may include version numbers."
     if not contains_english_word(name):
@@ -72,6 +74,11 @@ def experiment_name_violation(path, is_directory):
     name = path.name if is_directory else path.stem
     if (is_directory and name == "tmp") or (not is_directory and (path.name == "README.md" or is_configuration_file(path))):
         return None
+    if (is_directory and path.name == ".hydra") or (
+            path.parent.name == ".hydra" and path.name in {"config.yaml", "hydra.yaml", "overrides.yaml"}):
+        return None
+    if tool_log(path, is_directory) or scientific_name(name):
+        return None
     if _EXPERIMENT_TIME.search(path.name):
         return "experiment_name", "Keep calendar dates and times in the run record"
     if _EXPERIMENT_OPAQUE.search(path.name):
@@ -79,3 +86,19 @@ def experiment_name_violation(path, is_directory):
     if not contains_english_word(name):
         return "name_english_word", "Use at least one complete English word in each experiment path segment"
     return None
+
+
+def scientific_name(name):
+    """Recognize figure panels, sample identities and numeric experimental settings."""
+    return bool(re.fullmatch(
+        r"(?:fig(?:ure)?[0-9]+[a-z]?(?:_[a-z][a-z0-9]*)*|"
+        r"(?:seed|fold|slice|batch_size|epoch|sample|region|replicate|trial)[_-][0-9]+(?:_[a-z]+)*)",
+        name, re.I))
+
+
+def tool_log(path, is_directory):
+    """Recognize TensorBoard's own directory and event protocol only under logs."""
+    if is_directory:
+        return path.name == "tensorboard" and path.parent.name == "logs"
+    return ("logs" in path.parts and
+            re.fullmatch(r"events\.out\.tfevents\.\d+\.[\w.-]+", path.name) is not None)

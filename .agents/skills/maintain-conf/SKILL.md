@@ -13,6 +13,14 @@ Keep configuration parameters understandable and effective. Document their meani
 
 Use this skill when adding, removing, or changing a setting exposed through a file, command line, environment variable, or public interface. Use `maintain-experiment` to choose values for a particular run, and use `maintain-base` for shared configuration assembly and dispatch. Work with the component skill for settings that change a dataset, model, or task.
 
+## Choose the configuration procedure
+
+| Requested outcome | Follow | Verify |
+| --- | --- | --- |
+| Decide whether users need a reusable setting | [Decide whether a setting is needed](#determines-whether-variable-settings-are-needed) | Identify its consumer and which values users actually need to control. |
+| Add or remove a key, change a default, or change what a key means | [Add, remove, and modify](#add-remove-and-modify) | Trace the definition, supported overrides, historical configuration, and actual consumer. |
+| The user sets a value and the behavior stays the same | [Trace an ineffective setting](#parameters-have-been-set-but-behaviour-has-not-changed) | Follow the parsed value through the normal command to the component that uses it. |
+
 ## Check project maintenance before editing
 
 Before applying EverResearch rules to project edits, check the project's maintenance status with

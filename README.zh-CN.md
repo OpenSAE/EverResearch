@@ -26,12 +26,16 @@ EverResearch 让你的 AI 代理理解和维护科研项目。它能自动整理
 **终端。** 使用 Python 3.11–3.13，从 GitHub Releases 安装公开的 wheel。
 
 ```sh
-uv tool install --upgrade https://github.com/OpenSAE/EverResearch/releases/download/v0.3.2/ever_research-0.3.2-py3-none-any.whl
+uv tool install --upgrade https://github.com/OpenSAE/EverResearch/releases/download/v0.4.0/ever_research-0.4.0-py3-none-any.whl
 rh --version
 rh doctor
 ```
 
 离线安装包可从 [GitHub Releases](https://github.com/OpenSAE/EverResearch/releases/latest) 下载。
+
+## 升级到 0.4.0
+
+已有项目运行 `rh projects setup-maintenance <项目路径>` 刷新入口，核对维护模式和保留的自定义文件。代理通过项目入口备案操作、读取历史产物并核对结果。需要宿主强制执行时，在独立代理环境配置 `rh guard`。受管科研运行需要支持 Landlock ABI 3 或更高版本的 Linux 和经批准的运行配置。详见[操作与恢复说明](src/harness/projects/operations.md)。
 
 ## 三个常用场景
 
