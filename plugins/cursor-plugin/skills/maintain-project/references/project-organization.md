@@ -133,3 +133,16 @@ workloads remain available for the user's selection after technical acceptance.
 Start with the formal registration, parameter entry and readable log count entries. Organize the body of the actual use. Place the famous subset, model variant and subtask at the corresponding superior, combine the synonym entry and the same decision, and write down the behaviour that the retention options will change. Available information can be indexed by entry.
 
 The project document follows the project's actual catalogue and entry, following the project's usual name. The description used directly by a person is functionally and physically used, and each external description is linked to the summary required for the current reading.
+
+## Preserve results when reorganizing a managed project
+
+For authorized relocations use the installed launcher. Register all three owners
+with `begin maintain-project maintain-experiment maintain-optional`, the purpose,
+verification and `--migration` containing one JSON object. Its `moves` map
+pairs source and vacant destination filenames. Its `records` map supplies
+complete text for documentation or run configuration and manifest repairs.
+Use paths relative to the project. Preserve missing or uncertain provenance
+explicitly. Keep the journal and digest backups from `migrate ID`. Confirm
+that the current and historical readers resolve the same scientific files
+and that future writers register the products. Check both projects before
+reporting the outcome. Close each operation with its observed result.

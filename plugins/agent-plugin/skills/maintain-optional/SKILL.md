@@ -1,6 +1,6 @@
 ---
 name: maintain-optional
-description: Maintain standalone research scripts, tests, documentation, and reusable assets. Use for work such as plotting results, verifying a component, or updating a project guide.
+description: Maintain standalone research scripts, tests, documentation, and reusable assets. Use for plotting, export, delivering project files for download, component checks, and project guides.
 ---
 
 # Maintain scripts, tests, documentation, and assets
@@ -30,12 +30,26 @@ Keep project utilities, checks, documentation, and reusable external resources d
 
 Use this skill to add, update, or remove standalone scripts, tests, project documentation, or external files. Read the project's `AGENTS.md`, README, and public commands to find the actual users and confirm whether the responsible location is `scripts/`, `tests/`, `doc/`, `assets/`, or `third_party/`.
 
+Check proposed paths even in plans. For retained versions of a resource, keep each version inside the named group's `files/` tree, and keep its provenance and reader links in the group README. For repeated runs, keep execution outputs with their own run and reference them from the index. Avoid overwriting an earlier version. For plot changes, identify the reusable script, its source table, and a check against recorded rows.
+
+- Use `assets/history/<project-name>/` for all historical material. Each directory is an independent project with its own entry points, components, configuration, environment guide and experiment records. Apply the same acceptance procedure as for a current project. Parent checks include historical projects and identify failures by their relative paths. An optional `assets/history/README.md` indexes the projects.
 - Use `scripts/` for independently invoked utilities such as batch jobs, reports, exports, and demonstrations.
 - Use `tests/` for repeatable checks. Use `maintain-experiment` for scientific trial runs and their results.
 - Keep project documentation linked from the README. Verify page links, examples, and documented behavior through the real entry point.
 - Give persistent assets a named group at `assets/<asset-type>/<asset-name>/`. Record the source, purpose, and update process in its README. Keep resource files and dedicated preparation scripts in `files/` and `scripts/` within the group. Keep vendored source and its license in `third_party/`.
 
+For a download link or a delivery copy of a project file, follow [Deliver project files](references/procedures.md#deliver-project-files) even when the file already exists. Check the resolved file or destination against the project root before writing or sharing it.
+
 The [asset procedures](references/procedures.md) describe how to handle and verify each type.
+
+## Choose the project utility or delivery procedure
+
+| Requested outcome | Follow | Verify |
+| --- | --- | --- |
+| Share an existing report or make a download copy or archive | [Deliver project files](references/procedures.md#deliver-project-files) | Check the resolved project path and each delivery link. |
+| Build a reusable standalone utility or a regression check | [Independent script](references/procedures.md#independent-script) or [testing](references/procedures.md#testing-and-sharing-of-test-information) | Run the documented command or check through its normal entry. |
+| Update project documentation or a reusable asset | [Project documents](references/procedures.md#item-documents) or [file ownership](references/procedures.md#attribution-of-files) | Check navigation, provenance, and the actual consumer. |
+| Repair an asset after moving it | [Trace the relocated asset](#unable-to-use-independent-assets-after-relocation) | Check paths and the normal caller that loads it. |
 
 ## Check project maintenance before editing
 
@@ -85,3 +99,7 @@ The changes are recorded in the project-by-project project file.
 The actual use is identified from registration, configuration, public orders and readable experimental records. New, rewrite, merge, split or delete entries, as required, are explained by the parent's description of the common content, and the actual difference is explained by a sub-item. The text is explained on a page-by-page basis, which allows for an understanding of functions, conditions of use and results; links are used to verify and read in-depth. The known facts give priority to the project basis, to which the general knowledge and data set or model can be supplemented by available papers, author information and official documents.
 
 When the maintainer reads the document, it follows the natural terminology available to the project from the description of the true directory and the responsibilities of the document. Each reference to another document contains a key summary, including the purpose, scope of application, main elements and a practical reading example. Key usages and results are written on the current page.
+
+## Report placement and incomplete files
+
+Use an existing topic page or a research report under doc/experiment/ following the project naming rules. Verify destinations before grouping a document change with a dependent code change. Check every new file for its intended contents before finishing. If a registered write created an unintended zero-byte file, register the same file again, read it, supply an explicit empty --old and the intended text, then read it back and check the backup. Keep legitimate empty files unchanged unless the request covers them.

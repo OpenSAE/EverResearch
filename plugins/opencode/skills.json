@@ -30,6 +30,12 @@
     "path": "./skills/maintain-dataset/SKILL.md"
   },
   {
+    "id": "maintain-env",
+    "name": "maintain-env",
+    "description": "Select, inspect, isolate, change and recover a research runtime. Use for Python or R, dependencies, devices, scratch storage, data roots, caches and environment handoffs before execution or recovery.",
+    "path": "./skills/maintain-env/SKILL.md"
+  },
+  {
     "id": "maintain-experiment",
     "name": "maintain-experiment",
     "description": "Run, monitor, recover, or review a research experiment. Use for run recipes, effective configurations, execution records, and results produced by the experiment.",
@@ -62,7 +68,7 @@
   {
     "id": "maintain-optional",
     "name": "maintain-optional",
-    "description": "Maintain standalone research scripts, tests, documentation, and reusable assets. Use for work such as plotting results, verifying a component, or updating a project guide.",
+    "description": "Maintain standalone research scripts, tests, documentation, and reusable assets. Use for plotting, export, delivering project files for download, component checks, and project guides.",
     "path": "./skills/maintain-optional/SKILL.md"
   },
   {
