@@ -8,6 +8,34 @@ Helps the project assistant to implement user requirements into the existing doc
 
 The management paragraphs of Project `AGENTS.md` are linked here. When you are given a job, you can look at the corresponding sections by the type involved; current commands, configurations, running records, and specific skills of the project provide the basis for realization. In the case of an unknown or pending project, existing duties and user authorizations are confirmed on a project-wide maintenance basis.
 
+## Enforce agent operations
+
+For an existing managed checkout, run `rh projects setup-maintenance <project-root>` in its existing mode to refresh the launcher and project instructions. Check the returned `preserved` list and inspect any customized launcher before enabling a host. The project retains its own code and human entry points. The generated `.everresearch/write_paths.json` contains the central layout file patterns as of setup. Refresh after policy changes.
+
+### Trusted host boundary
+
+For enforcement, isolate the agent from direct filesystem access, command execution, patches, alternate tools and credentials. Give the host a fixed trusted checkout. Protect its maintenance directory, guide, skills, policy and journal from changes by the agent and other writers. Run one `rh guard <project-root> --request` process per request in a restricted account. Feed one JSON argument array on standard input. Pass only the array from the agent. The host pins the executable, working directory, project argument and environment. Treat every failure as a denial. Never retry with a raw shell. Apply this boundary to delegates too.
+
+Set `EVERRESEARCH_ACTOR` to a stable per-agent ID in the host. By default the launcher uses the Codex thread ID, session ID or local user. To constrain a particular request, set `EVERRESEARCH_GRANT` to a JSON object with exact arrays of permitted `skills`, `files` (write destinations) and `commands`. Missing fields in this object grant nothing. For example, `{"skills":["maintain-optional"],"files":["README.md"]}` permits documentation edits to that file. Without a host grant the project rules apply. Agent registration records intent. The trusted host owns the ceiling on permissions. Keep sensitive data outside readable project paths. Use trusted code and a separate OS sandbox for untrusted dependencies, network isolation, process limits and read isolation.
+
+For a dedicated Codex profile, `rh guard <project-root> --config` prints a hooks.json configuration. Review it and activate it in the trusted host before starting a new session. Its SessionStart message gives the absolute launcher prefix. Its synchronous PreToolUse hook denies direct tools and permits only that launcher with literal arguments. Test a raw command and patch in a disposable copy. A missing, failed or unsupported hook may leave tools accessible. The strict boundary above requires disabling other routes. Never apply this single-project profile globally to unrelated checkouts.
+
+### Operation lifecycle
+
+```json
+["instructions"]
+["status"]
+["guide"]
+["begin","maintain-base","--purpose","List registered tasks","--verify","Check the returned names","--command","python main.py --list-tasks"]
+["read","<ID>","README.md"]
+["run","<ID>","python main.py --list-tasks"]
+["finish","<ID>","--result","Recorded the task names and exit code"]
+```
+
+Each array is a separate request. Use the ID returned after the skill instructions. A documentation edit declares `--write README.md` at begin, reads the file with that ID, then sends `["write","<ID>","README.md","--old","unique text","--text","new text"]`. A new file omits `--old`. Read back the result before finishing. Start again after a scope change. Writes and commands are single-use. A plan expires after one hour. The Linux launcher serializes operations and records intents, hashes, results and denials in `.everresearch/operations.jsonl`. Treat this local record as private. Protect or export it at the host for independent audit. It cannot prove what an agent understood.
+
+The built-in command scope covers `python main.py --list-tasks` with optional trailing `--json` under maintain-base, using the launcher interpreter. A trusted administrator may define additional short commands in `.everresearch/commands.json` as a JSON array of objects with `skill`, exact `argv` (absolute executable first) and optional `outputs` (existing dedicated subdirectories of tmp or experiment). Pin the bound project Python for scientific work. Commands receive a minimal environment and a 120-second limit. Linux Landlock ABI 3 or newer on x86-64 or arm64 restricts filesystem writes by commands and descendants to declared output directories. Unsupported command confinement fails closed. Long-running jobs, external publication and destructive operations require separate supervised workflows. Never grant unrestricted interpreters, general shell access or an output directory containing other runs.
+
 ## How to select the operation after receiving the request
 
 1. ** Determines the user's actual operations and results. ** Finds where the user enters, what inputs, what results should be seen. Finds the person or program that configures, is responsible for achieving and reading the results from the closest current command in README. When an index is maintained, the project first narrows the reading with the entry, change and old evidence.
@@ -16,6 +44,14 @@ The management paragraphs of Project `AGENTS.md` are linked here. When you are g
 4. ** Determines the range of deliverables. ** Ordinary tasks follow the existing level I catalogue and the proper drop point. If the required level I catalogue is lacking, use the existing compliance location or registered external resources; the first launch of the standard catalogue and the entire project restructuring is a clearly approved access or structural maintenance.
 
 Record the path that this round will touch and the user changes that already exist. Batch endings compare the path that actually adds, moves, and generates. You can use the current version to control the status and list of files, or you can directly view the known target directory. If you change the body of the document, you can first verify the specific behaviour. If you have a new path, change the name, move or change the operational output, select the corresponding central check. Local layouts are `rh projects layout check`, the whole item is `rh projects project check` or has the authorized `rh projects maintenance`. Common status check results.
+
+<a id="deliver-project-files"></a>
+
+## Deliver project files for download
+
+Use `maintain-optional` to check the delivery path, including for reports and tables that already exist. Link directly to a suitable project file. Before creating an export, copy, or download bundle, resolve its destination against the project root. Use the responsible `scripts/` directory if it accepts the file type. Use the relevant `assets/` directory otherwise, including for bundles of existing run files. Reserve the designated experiment directory for files written by the run itself. Use an external destination only when the user explicitly requests it. Check the final absolute links against the resolved files.
+
+When a delivery creates an asset group, add its `README.md` with the contents and source files.
 
 <a id="read"></a>
 
@@ -71,6 +107,8 @@ Use [maintain-task](../../../.agents/skills/maintain-task/SKILL.md) for the comp
 
 ## Start, restore or read experiments
 
+For an authorized run, apply the shared [human-availability procedure](../../../.agents/skills/maintain-experiment/references/run-verification.md#human-availability-during-research-execution). It defines foreground monitoring when the user can use Codex and stage-by-stage prechecks with a supervised tmux handoff when the user is unavailable.
+
 1. Read the old results from the list and from the normal read-back command. Prior to restoration, confirm the mission is resilient and check the original configuration, data, models, environment and check point identity.
 2. New start-up preselection data, models, tasks, formulations and equipment to check the actual output root, cache, log and operating budget. Start with a formal project command to allow precheck, configuration snapshots and lists to be generated according to the normal process; the official product is returned to `experiment/` with that operation. The pre-conservation operation is clearly to resume processing along the original entry as it continues.
 3. Checks the status, pre-check checkback or log if you fail. Missing data, configuration is invalid and error is transferred to the corresponding category for recovery from the original entrance. Use the normal read-back command to confirm the operation and effective configuration to which the output belongs.
@@ -122,6 +160,8 @@ For a GitHub comparison, push, pull request, tag, release, or deployment, follow
 
 ## Save resources and caches for long-term reuse
 
+Use `assets/history/<project-name>/` for all historical material. Each directory is an independent project with its own entry points, components, configuration, environment guide and experiment records. Apply the same acceptance procedure as for a current project. Parent checks include historical projects and identify failures by their relative paths. An optional `assets/history/README.md` indexes the projects.
+
 1. Make sure who reads the file, whether to cross-run the re-use, and how to rebuild it. Files that directly match raw data, such as depression and indexing, follow the working area data root; prepare the results, fixed questions and answers for the project to be used independently, or name the cache. `assets/` Resources; common caches reused by the client follows the configured location; indicators, projections and models generated by a given execution are running with the same time. `assets/`.
 2. In the current group `assets/<type>/<resource>/`, the resources are placed at `files/`, and the dedicated script for this resource is placed at `scripts/`. Use a peer README to explain how users, sources, versions, updates and resources correspond to the selection conditions.
 3. Validate the path, compatible version and format from the actual reader. The original resource retains its identity when it is still in use; it needs to be synchronized or read. The results of the one-time assessment follow the experiment and the user specifies the historical originals retained to be organized according to the historical resources of the project.
@@ -142,3 +182,92 @@ For a GitHub comparison, push, pull request, tag, release, or deployment, follow
 1. Find the existing page from README or `doc/README.md` to check the official command, default value, input conditions, results and actual path. If you have a page to answer, update the page; add a name page and index to the corresponding document position when you have an independent reader and theme.
 2. When components, parameters, tasks, environments and experimental readings are changed, the actual responsible page is updated with the same batch of changes. Common examples refer to existing commands and small samples that can be reviewed. The historical trial report is described by the current configuration and evidence.
 3. Check this affected relative link, path, illustrative command and the location of the result from the reader's portal by article. The example needs to be executed according to the type of operation and the authorization..**Completion Conditions**The reader is able to find the exact entry, operating condition, parameter meaning and result reading. `maintain-optional` and project manual.
+
+## Register bounded research commands
+
+When preparing an authorized project policy, add one entry per approved argument list to the JSON array in `.everresearch/commands.json`. For example, substitute the actual bound executable, supported project arguments and an existing empty directory reserved for this attempt.
+
+```json
+[{"argv":["/absolute/path/to/python","-B","main.py","task=train"],"skill":"maintain-experiment","outputs":["experiment/trial"],"timeout":900,"gpu":""}]
+```
+
+The timeout in seconds selects supervised execution and must be an integer from 1 to 86400. Set gpu to an allocated GPU UUID for GPU work. Register both maintain-env and maintain-experiment and declare the exact command. The owner may use `progress ID` and request authorized cancellation with `stop ID`. Check the exit receipt, files and actual results before finishing. Assign a fresh destination on retry. Existing short commands without a timeout use their original policy. Restrict policy edits to trusted setup.
+
+For a registered file replacement, match the backup receipt to the original SHA-256 and the file in `.everresearch/backups/`. Reconstruct the previous bytes in an isolated copy first. Register any authorized restoration as a new write and verify the restored contents. Keep the operation log and backups together.
+
+## Allow project Python programs within a research profile
+
+For a trusted project on a dedicated host, an administrator can run
+`rh projects setup-maintenance <root> --research-policy <profiles.json>`.
+The file maps profile names to bindings. Example for a project with the corresponding components and interpreter
+
+```json
+{
+  "default": {
+    "python": "/opt/project/bin/python",
+    "dataset": "sample",
+    "model": "classifier",
+    "task": "classification",
+    "purpose": "classification",
+    "inputs": {},
+    "packages": ["numpy"],
+    "timeout": 900,
+    "gpu": ""
+  }
+}
+```
+
+Bind each real input in `inputs` by project-relative or absolute path and SHA-256. Use an empty map only for jobs without external inputs. The limit is seconds per process. An empty device selects CPU and a GPU assignment uses a GPU UUID. Select the project's authorized resources. Verify the profile matches the actual components and arguments. The profile records intended attribution. Project code still owns scientific validation. Administrative setup preserves customized launchers and rejects conflicting profiles. Existing exact command entries remain available.
+
+This grants execution of editable Python code. Use host isolation for reads, network, process control, hardware and resource limits. Restrict agent tools to the guarded launcher, protect setup files, input data and receipts, and supply a per-request host grant where required. Landlock confines filesystem writes for jobs. It does not isolate all effects of arbitrary code. Review source and configuration for secrets before enabling bundling.
+
+A read-only `begin maintain-env maintain-experiment` with purpose and verification prints the profiles. Register the entire literal command with `--command` and submit it once with `run ID`. For example
+
+```text
+OUTPUT=tmp/study_runs/baseline PROFILE=default /opt/project/bin/python -B main.py --epochs 2
+```
+
+The program writes under the relative directory in `os.environ["OUTPUT"]`. Each attempt needs a new name. Select a named profile or omit PROFILE to use default. Inspect progress and stop through the launcher. Registration and writes both check directory capacity. A run captures supported code and configuration files from project components, scripts and tests plus the selected temporary program's directory when applicable. Keep data and secrets separate. Dependencies outside these locations need separate records. The archive contains these pre-launch files and final working files, including partial results on managed failure. The environment records the selected interpreter, platform, requested package versions, allocation and free space. It cannot certify actual GPU usage.
+
+Use `verify ID ARCHIVE` on the printed project-relative execution directory. To recover, declare `--restore ARCHIVE` on a new registration with both skills, then use `restore ID`. A restricted host grant must list the archive in `restores`. The launcher validates the journal receipt, configuration, manifest and every bundle member before writing a new `tmp/restored_runs/ID` tree. Read back files and finish. Resume through a newly registered project command with the recovered checkpoint and fresh output. Missing receipts, altered archives or interrupted supervisors require human review. Recovery preserves current sources and original results.
+
+## Add products after a supervised run
+
+Refresh the checkout via trusted setup before using the new launcher actions. Register an existing output or copy a new result from a supervised work directory. Example launcher arguments
+
+```text
+begin maintain-env maintain-experiment --purpose 'Index validation predictions' --verify 'Compare folds and hashes' --group RUN predictions --member artifacts/fold_1/predictions.csv --member artifacts/fold_2/predictions.csv=tmp/study_runs/evaluation/predictions.csv
+append ID
+read ID RUN/metadata/output_groups/predictions.json
+finish ID --result 'Verified both folds'
+```
+
+Substitute the project-relative execution directory for RUN and the returned operation for ID. Each group is single-use. Registration freezes the actual manifest and member digests. An explicit host grant includes groups as RUN/NAME and members as RUN/ followed by the entire member argument including any source. New copies require an exit receipt and exclusive destinations. The original manifest and bundle stay intact. Managed verify and restore include the additional indexes and files. Ordinary project writers can record output_groups in the original manifest as a map from a descriptive group name to a map of run-relative file paths and SHA-256 values.
+
+Use the experiment check's migration_review to locate legacy config.json and completed.json pairs, candidate files and incompatible historical identities. A migration still requires separate authorization. Layout and experiment checks retain detailed violations and summarize related findings by rule and path in summary.groups. Component identity includes literal register_model, register_task and register_dataset calls and literal loops in the component's plugins.py, read without executing project code. Dynamic registrations need explicit catalog entries.
+
+## Relocate preserved results and repair provenance
+
+Use an explicitly authorized migration for each independently verifiable batch.
+Register the exact JSON text with the project launcher through
+`begin maintain-project maintain-experiment maintain-optional --purpose ... --verify ... --migration "$plan"`.
+The optional `moves` object maps existing project-relative filenames to vacant
+destinations. The optional `records` object maps Markdown and experiment
+metadata filenames to their complete replacement text. Include known source
+identities and mark any missing scientific settings explicitly. With a trusted
+host grant, include the SHA-256 of the exact UTF-8 plan in `migrations`.
+
+Run `migrate ID` while supervised jobs are idle. The launcher checks the
+registered inputs again, saves original bytes by SHA-256 in the local backup
+store and checks the resulting files. Review the journal and backups before
+retrying an interrupted operation. Exception recovery cannot guarantee a
+rollback after power loss. Verify downstream readers and checks, then record
+the outcome through `finish ID --result ...`.
+
+For research, discover approved bindings with `begin maintain-env maintain-experiment`. Prefer automatic routing in each literal command, for example `OUTPUT=tmp/study_runs/trial SOURCE=experiment/path/to/input.npz AUTO -B scripts/example.py`. Use a registered file or its unambiguous directory, or `STUDY=dataset/model/task`. AUTO resolves the approved Python executable. Confirm the selected profile and archive before running. Use `read ID path.npz` or `read ID path.h5ad` for structure. With maintain-experiment use `read ID RUN::` to list results, then `read ID RUN::member` using an exact listed name. This includes verified research bundles without extraction.
+
+## Selection and historical input evidence
+
+Trusted setup can add profiles by supplying the union of old and new definitions through `--research-policy`. Existing profiles must remain identical. Define the active analysis components and identify historical inputs by their project-relative filenames and SHA-256 digests. A unique registered input supplied as a literal script argument can also resolve a profile. With multiple profiles use SOURCE or STUDY for automatic routing. Ambiguity stops registration. Existing explicit Python commands without a selector or matching input keep the default binding. Registration records the selected interpreter, policy, command and archive. Launch rechecks the binding and input digests.
+
+Direct NumPy inspection reads headers. HDF5 inspection needs maintain-experiment and a single bound interpreter with h5py. Weight files return size and digest only. For an ordinary execution RUN:: lists manifest outputs and checked groups. For supervised archives RUN:: lists verified working outputs, and a missing RUN/artifacts/name resolves to the corresponding packaged output. Bundle reads require a valid exit receipt. For members over 128 MiB or text over 1 MiB use a verified restore or registered analysis. Read access never authorizes a scientific run.

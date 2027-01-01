@@ -1,4 +1,4 @@
-"""Report maintenance status or run a structural check in the selected mode.
+"""Check maintenance status and enforce registered agent operations.
 
 Run this launcher from a project configured for online or offline maintenance.
 """
@@ -99,14 +99,30 @@ def online_command(connection, project):
     return command, environment, root
 
 
-def online(action):
+def online_context():
     connection = json.loads(require_file(ONLINE / "connection.json").read_text(encoding="utf-8"))
     command, environment, root = online_command(connection, PROJECT)
     state = subprocess.run(
         [*command, "status", connection["project_id"]],
         cwd=PROJECT, env=environment, check=True, stdout=subprocess.PIPE, text=True, encoding="utf-8",
     )
-    guide = online_guide(PROJECT, json.loads(state.stdout), root)
+    binding = json.loads(state.stdout)
+    guide = online_guide(PROJECT, binding, root)
+    skills = Path(binding["shared_skill_directory"])
+    if not skills.is_absolute() or not skills.is_dir():
+        raise ValueError("The registered skill directory is unavailable. Refresh the connection.")
+    return guide, skills, command, environment
+
+
+def operation_context():
+    if enabled():
+        guide, skills, _, _ = online_context()
+        return guide, skills, "online"
+    return require_file(OFFLINE / "operations.md"), PROJECT / ".agents/skills", "offline"
+
+
+def online(action):
+    guide, _, command, environment = online_context()
     if action == "status":
         print(f"online\n{guide}")
         return 0
@@ -114,11 +130,26 @@ def online(action):
 
 
 def main():
+    if sys.argv[1:2] and sys.argv[1] in ("begin", "read", "write", "run", "progress", "stop", "verify", "restore", "append", "migrate", "finish"):
+        import runpy
+        try:
+            module = runpy.run_path(str(require_file(DIRECTORY / "operations.py")))
+            return module["main"](PROJECT, operation_context)
+        except (OSError, ValueError, ImportError) as exc:
+            print(f"Operation unavailable: {exc}", file=sys.stderr)
+            return 2
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["status", "check"])
+    parser.add_argument("action", choices=["status", "check", "guide", "instructions"])
     args = parser.parse_args()
     mode = "Failed to read from switch"
     try:
+        if args.action == "instructions":
+            print(require_file(PROJECT / "AGENTS.md").read_text(encoding="utf-8"))
+            return 0
+        if args.action == "guide":
+            guide, _, _ = operation_context()
+            print(guide.read_text(encoding="utf-8"))
+            return 0
         if enabled():
             mode = "Online maintenance is unavailable"
             return online(args.action)

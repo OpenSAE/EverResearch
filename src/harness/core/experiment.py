@@ -10,8 +10,9 @@ import tomllib
 
 import yaml
 
-from .layout import COMPONENT_ID, EXECUTION_NAME, NAME, PLAIN_NAME, PURPOSE, experiment_rules
-from .naming import contains_english_word, experiment_name_violation, is_configuration_file
+from harness.projects.standalone.research import product_index, product_path
+from .layout import COMPONENT_ID, EXECUTION_NAME, NAME, PLAIN_NAME, PURPOSE, experiment_rules, summarize
+from .naming import contains_english_word, experiment_name_violation, is_configuration_file, scientific_name
 
 
 RESULT_DIRS = {"artifacts", "reports"}
@@ -81,8 +82,11 @@ def expected_run(manifest, config, relative):
 
 def check_run(directory, relative, rules, fail):
     manifests = [directory / name for name in MANIFESTS if (directory / name).is_file()]
+    if any(m.resolve() != m for m in manifests):
+        fail(relative, "run_manifest", "Use a regular manifest inside this run.")
+        return
     if len(manifests) != 1:
-        fail(relative, "run_manifest", "Use one at a time of execution metadata/manifest.json or manifest.json")
+        fail(relative, "run_manifest", "Supply exactly one metadata/manifest.json or manifest.json for this execution.")
         return
     try:
         manifest = read_record(manifests[0])
@@ -92,13 +96,15 @@ def check_run(directory, relative, rules, fail):
 
     config_path = relative_file(manifest.get("effective_config"))
     if (config_path is None or config_path.suffix not in {".yaml", ".yml", ".json", ".toml"}
-            or not rules.matches(str(relative / config_path), False)):
-        fail(relative, "effective_config", "Quote the entry into force profile in this execution")
+            or (config_path.parts[0] != "metadata" and
+                not (len(config_path.parts) == 1 and config_path.stem == "config"))
+            or (directory / config_path).resolve() != directory / config_path):
+        fail(relative, "effective_config", "Reference the saved configuration in this execution.")
     else:
         try:
             config = read_record(directory / config_path)
         except (OSError, ValueError, yaml.YAMLError) as error:
-            fail(relative / config_path, "effective_config", f"Should read the actual effective configuration:{error}")
+            fail(relative / config_path, "effective_config", f"Cannot read the saved configuration: {error}")
         else:
             expected = expected_run(manifest, config, relative)
             if expected is None or relative != expected or not rules.matches(str(relative), True):
@@ -108,32 +114,43 @@ def check_run(directory, relative, rules, fail):
 
     status = manifest.get("status")
     if not isinstance(status, str) or status not in STATES:
+        status = None
         fail(relative, "run_status", "Inventory records current status of implementation")
-    outputs = manifest.get("outputs")
-    if not isinstance(outputs, dict) or (status == "succeeded" and not outputs):
-        fail(relative, "outputs", "List lists the documents in operation by product name; at least one product is successfully run")
-        outputs = {}
     declared = set()
+    try:
+        groups = product_index(directory, manifest, declared)
+    except (ValueError, TypeError, OSError) as error:
+        fail(relative, "output_group", str(error))
+        groups = {}
+    outputs = manifest.get("outputs", {} if status in STATES - {"succeeded"} or groups else None)
+    if not isinstance(outputs, dict) or (status == "succeeded" and not outputs and not groups and not declared):
+        fail(relative, "outputs", "Use an output map. Successful runs require a product or a verified group.")
+        outputs = {}
+    declared = {PurePosixPath(p) for p in declared}
     for name, value in outputs.items():
         path = relative_file(value)
-        if (path is None or len(path.parts) < 2 or path.parts[0] not in RESULT_DIRS
-                or not re.fullmatch(PLAIN_NAME, name) or path.stem != name
-                or not (contains_english_word(name) or is_configuration_file(path))
-                or not rules.matches(str(relative / path), False)):
-            fail(relative, "output_name",
-                 f"{name} Should contain full English words and be named alphabetically and should artifacts/ or reports/ File with the same name")
+        if path is None or not product_path(value) or (directory / path).resolve() != directory / path:
+            fail(relative, "output_path", f"Expected a regular relative product path for {name}.")
             continue
+        if path in declared:
+            fail(relative / path, "output_duplicate", "Give each output a single owner.")
         declared.add(path)
+        if (not isinstance(name, str) or path.stem != name or not (
+                scientific_name(name) or re.fullmatch(PLAIN_NAME, name)
+                and (contains_english_word(name) or is_configuration_file(path)))):
+            fail(relative, "output_name", f"{name} must match the product stem {path.stem}.")
         if not (directory / path).is_file():
             fail(relative / path, "output_missing", "The products cited in the list must actually exist.")
 
     for group in RESULT_DIRS:
+        if (directory / group).is_symlink():
+            continue
         for entry in (directory / group).rglob("*"):
             path = PurePosixPath(entry.relative_to(directory).as_posix())
             if any(part.startswith(".") for part in path.parts):
                 continue
             if entry.is_file() and path not in declared:
-                fail(relative / path, "output_unlisted", "Registered by the person to whom the execution is made, or placed in a separate position according to his actual duties")
+                fail(relative / path, "output_unlisted", "Register this file in outputs or a named output group.")
 
 
 def check_experiment(root):
@@ -147,24 +164,60 @@ def check_experiment(root):
     def fail(path, rule, expected):
         violations.append({"path": str(path), "rule": rule, "expected": expected})
 
+    migrations = []
+
     def visit(directory):
         nonlocal checked
         relative = PurePosixPath(directory.relative_to(root).as_posix())
         entries = list(directory.iterdir())
-        if (directory.parent.name == "executions"
-                or any(entry.name in RUN_DIRS | {"manifest.json"} for entry in entries)):
+        children = [p for p in entries if p.is_dir() and not p.is_symlink() and p.name not in RUN_DIRS]
+        has_manifest = any((directory / p).is_file() for p in MANIFESTS)
+        has_payload = any(entry.name in RUN_DIRS for entry in entries)
+        legacy = (directory / "completed.json").is_file() and (directory / "config.json").is_file()
+        explicit = directory.parent.name == "executions" or has_manifest or legacy
+        if explicit or (has_payload and not children):
             checked += 1
+            if not has_manifest and legacy:
+                evidence = ["config.json", "completed.json"]
+                readable = True
+                for name in evidence:
+                    path = directory / name
+                    try:
+                        if path.is_symlink():
+                            raise ValueError("Linked legacy record")
+                        read_record(path)
+                    except (OSError, ValueError, yaml.YAMLError) as error:
+                        readable = False
+                        fail(relative / name, "legacy_record", str(error))
+                migrations.append(dict(path=str(relative), evidence=evidence, readable=readable,
+                                       candidates=sorted(p.name for p in entries
+                                                         if p.is_file() and p.name not in evidence),
+                                       action="Verify identity, completion and product ownership before migration."))
             check_run(directory, relative, rules, fail)
-            return
+            if not has_manifest and not rules.matches(str(relative), True):
+                fail(relative, "run_layout", "Check the registered component path and execution name.")
+            if has_manifest and not rules.matches(str(relative), True):
+                migrations.append(dict(path=str(relative), evidence=["manifest"],
+                                       action="Compare registered components and historical execution identity."))
+        elif has_payload:
+            fail(relative, "shared_results", "Identify shared preparation and comparison files separately from runs.")
         for entry in entries:
-            if entry.is_dir():
-                if not entry.is_symlink():
+            if entry.is_symlink():
+                fail(relative / entry.name, "experiment_link", "Keep experiment records local.")
+            elif entry.is_dir():
+                if explicit and entry.name == ".hydra":
+                    for extra in entry.iterdir():
+                        if extra.name not in {"config.yaml", "hydra.yaml", "overrides.yaml"} or not extra.is_file() or extra.is_symlink():
+                            fail(relative / entry.name / extra.name, "unowned_file", "Unexpected Hydra metadata.")
+                elif entry.name not in RUN_DIRS:
                     visit(entry)
-            elif entry.name not in {"README.md", "recipe.toml"}:
-                fail(relative / entry.name, "unowned_file", "Experimental products are subject to a valid execution record.")
+            elif (not explicit and entry.name not in {"README.md", "recipe.toml"}):
+                fail(relative / entry.name, "unowned_file", "Assign the file to an execution or shared resource.")
 
     experiments = root / "experiment"
-    if experiments.is_dir():
+    if experiments.is_symlink():
+        fail("experiment", "experiment_link", "Expected a local experiment directory.")
+    elif experiments.is_dir():
         rules = experiment_rules(root)
         def check_names(directory):
             for entry in directory.iterdir():
@@ -178,5 +231,7 @@ def check_experiment(root):
 
         check_names(experiments)
         visit(experiments)
+    migrations.sort(key=lambda item: item["path"])
     violations.sort(key=lambda item: (item["path"], item["rule"], item["expected"]))
-    return {"project": str(root), "passed": not violations, "runs": checked, "violations": violations}
+    return summarize({"project": str(root), "passed": not violations, "runs": checked,
+                      "migration_review": migrations, "violations": violations})

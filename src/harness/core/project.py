@@ -12,11 +12,12 @@ from pathlib import Path
 import yaml
 
 from .experiment import read_record
-from .layout import CODE, COMPONENTS, CONFIG, NAME, check_layout, project_paths
+from .layout import CODE, COMPONENTS, CONFIG, NAME, check_history, project_paths, single_layout, summarize
 
 
 REQUIRED = ("base", *COMPONENTS.values(), "conf")
 FILE_LIMIT = 15
+CODE_ROOTS = ("base", "tasks", "scripts", "tests")
 DIRECTORY_REVIEW_THRESHOLD = 15
 COMPONENT_NAMES = {*COMPONENTS, *COMPONENTS.values()}
 
@@ -120,7 +121,7 @@ def check_project(root, *, remember=None):
     """Return the detailed layout report plus mandatory project-wide constraints."""
     root = Path(root).resolve(strict=True)
     paths = project_paths(root)
-    result = check_layout(root, remember=remember, paths=paths)
+    result = single_layout(root, remember=remember, paths=paths)
     if remember is None:
         def remember(path, inspect):
             return inspect(path)
@@ -189,7 +190,7 @@ def check_project(root, *, remember=None):
     if (paths is not None and index not in paths) or not remember(index, environment_linked):
         fail("doc/README.md", "environment_navigation", "Add a relative Markdown link to environment/README.md in doc/README.md.")
 
-    code_roots = [root / name for name in ("base", "tasks", "scripts", "tests")]
+    code_roots = [root / name for name in CODE_ROOTS]
     for violation in violations:
         if violation["rule"] == "root_directory":
             candidate = root / violation["path"]
@@ -217,5 +218,6 @@ def check_project(root, *, remember=None):
 
     violations.sort(key=lambda item: (item["path"], item["rule"]))
     directory_reviews.sort(key=lambda item: item["path"])
-    return {**result, "passed": not violations, "components": components,
-            "directory_reviews": directory_reviews}
+    report = {**result, "passed": not violations, "components": components,
+              "directory_reviews": directory_reviews}
+    return summarize(check_history(root, paths, report, lambda child: check_project(child, remember=remember)))

@@ -20,7 +20,9 @@ import yaml
 
 from harness.central import HarnessContext, ProjectError, identity, installed_resources, load_harness
 from harness.core.experiment import check_experiment
-from harness.core.layout import check_layout
+from harness.core.layout import RULES, check_layout
+from harness.core.project import CODE_ROOTS, FILE_LIMIT
+from harness.projects.standalone.research import validate_profiles
 from harness.core.check import check_precheck
 from harness.core.project import check_project
 
@@ -43,11 +45,14 @@ LEGACY_PROJECT_DIRECTORY = ".researchharness"
 QUESTION_GUIDE = "maintain-skill/references/question-answering.md"
 OFFLINE_QUESTION_GUIDE = "offline/question-answering.md"
 LOCAL_SETUP_IGNORE = (
-    "/.everresearch/mode.toml", "/.everresearch/maintain.py",
+    "/.everresearch/migration.py", "/.everresearch/research.json", "/.everresearch/research.py",
+    "/.everresearch/mode.toml", "/.everresearch/maintain.py", "/.everresearch/operations.py",
+    "/.everresearch/operations.jsonl", "/.everresearch/commands.json", "/.everresearch/write_paths.json",
     "/.everresearch/offline/", "/.everresearch/online/",
 )
 LEGACY_PRODUCT_NAME = re.compile(r"(?<![\w./\\-])ResearchHarness(?![\w/\\-]|\.[\w])")
 MAINTENANCE_SKILLS = {
+    "maintain-env": "Select, verify, isolate or restore interpreters, dependencies, device and storage for computation",
     "maintain-project": (
         "Set up an unfamiliar project with EverResearch, check a whole project, "
         "or coordinate changes across several components"
@@ -65,7 +70,10 @@ MAINTENANCE_SKILLS = {
         "Run, resume, reproduce, or inspect an experiment using the available tasks and settings"
     ),
     "maintain-code": "Review, debug, or refactor code and trace the affected callers",
-    "maintain-optional": "Write a reusable helper or plot, add a regression test, or update docs or assets",
+    "maintain-optional": (
+        "Write a reusable helper or plot, deliver a project file for download, "
+        "add a regression test, or update docs or assets"
+    ),
     "maintain-tmp": "Try an idea once or create a disposable script, plot, or note",
     "maintain-github": (
         "Compare with GitHub, push, open a PR, publish a release or tag, or update a GitHub deployment"
@@ -90,6 +98,7 @@ PROJECT_ACTIONS = (
     ("Change a configuration", "conf", "`conf/`"),
     ("Run an experiment or read its results", "experiment", "Existing entry point and `experiment/`"),
     ("Add a test or standalone script", "tests-scripts", "`tests/`, `scripts/`, or the component it supports"),
+    ("Deliver a project file for download", "deliver-project-files", "Existing project file or approved project output directory"),
     ("Create disposable work", "tmp", "`tmp/<purpose>/`"),
     ("Update the Python environment", "environment", "Project Python and `doc/environment/`"),
     ("Download and prepare data", "data", "Workspace `data/<dataset>/<version>/`"),
@@ -195,6 +204,12 @@ def maintenance_guidance(skill_path, operations_path, desired, lightweight_check
     lines = [
         "### Daily maintenance and lightweight checks",
         "",
+        "Register every operation with the project launcher before acting. "
+        "Trace explanations and plans read-only. Use maintain-code with the owner for source questions, "
+        "maintain-base for requested task listing, maintain-task for a new task, "
+        "maintain-optional for documentation and maintain-tmp for disposable notes. "
+        "Use maintain-env alongside maintain-experiment for real runs and recovery. "
+        "An unavailable connection blocks project access. "
         "Before starting a listed task, read and follow the linked skill. Choose from the user's "
         "intent, including for read-only planning. Use the normal project command and the operations "
         "manual to locate files after opening the skill. For requests with several actions, read "
@@ -392,7 +407,7 @@ def is_legacy_skill_guide(root, path):
     return content == template or sha256(content).hexdigest() == older_guide
 
 
-def setup_maintenance(harness, source, *, online=False):
+def setup_maintenance(harness, source, *, online=False, research_policy=None):
     """Install project-owned maintenance files and migrate known legacy links."""
     root = harness.source_directory(source)
     if harness.root.is_relative_to(root):
@@ -422,15 +437,11 @@ def setup_maintenance(harness, source, *, online=False):
     writing_mode = not (directory / "mode.toml").is_file()
     agent = root / "AGENTS.md"
     ignore = root / ".gitignore"
+    files = ("migration.py", "research.py", "maintain.py", "operations.py", "offline/check.py", "offline/operations.md")
     question_guide = harness.root / ".agents/skills" / QUESTION_GUIDE
     if not question_guide.is_file():
         question_guide = load_harness().root / ".agents/skills" / QUESTION_GUIDE
-    files = {
-        "maintain.py": bundle / "maintain.py",
-        "offline/check.py": bundle / "offline/check.py",
-        "offline/operations.md": bundle / "offline/operations.md",
-        OFFLINE_QUESTION_GUIDE: question_guide,
-    }
+    files = (*files, OFFLINE_QUESTION_GUIDE)
     for path in (directory / "offline", directory / "online", agent, ignore,
                  *(directory / name for name in files)):
         if path.is_symlink() or not path.resolve().is_relative_to(root):
@@ -450,26 +461,55 @@ def setup_maintenance(harness, source, *, online=False):
     if MODE_START in text:
         before, rest = text.split(MODE_START, 1)
         _, after = rest.split(MODE_END, 1)
-        text = before + block + after
-    else:
-        separator = "\n\n" if text.strip() else ""
-        text = f"{text.rstrip()}{separator}{block}\n"
+        text = before + after
+    # Keep the mandatory entry before any project-specific README-first advice.
     text = with_search_guidance(text)
+    before, rest = text.split(SEARCH_START, 1)
+    search, after = rest.split(SEARCH_END, 1)
+    local = (before + after).strip("\n")
+    text = f"{SEARCH_START}{search}{SEARCH_END}\n\n{block}\n"
+    if local:
+        text += f"\n{local}\n"
 
+    # Export the same path patterns for -IS launchers without importing project dependencies.
+    paths_file = directory / "write_paths.json"
+    if paths_file.is_symlink() or not paths_file.resolve().is_relative_to(root):
+        raise ProjectError(f"Invalid write path policy location: {paths_file}")
+    paths = {name: rules.files for name, rules in RULES.items()}
+    paths["_capacity"] = dict(roots=CODE_ROOTS, limit=FILE_LIMIT)
+    policy = json.dumps(paths, indent=2) + "\n"
     created = {}
+    if not paths_file.exists() or paths_file.read_bytes() != policy.encode():
+        if paths_file.exists() and not (directory / "operations.py").is_file():
+            raise ProjectError(f"Unrecognized project file at {paths_file}")
+        created[paths_file] = policy.encode()
     preserved = []
-    for name, source in files.items():
+    for name in files:
         path = directory / name
-        contents = source.read_bytes()
         if path.exists():
             if not path.is_file():
                 raise ProjectError(f"Maintenance of entrance requires normal files:{path}")
-            current = path.read_bytes()
-            if current == contents:
+            if path.read_bytes() == (question_guide if name == OFFLINE_QUESTION_GUIDE else bundle / name).read_bytes():
                 continue
             # Upgrade copies of previous bundled files while preserving project edits.
             bundled_digests = {
+                "migration.py": {"fcfeea9f2154f8aa09459dc9573980dcf1d8639a655d6a811e829cb3b2bbdcca"},
+                "research.py": {"f98b1d779d548e5eae37020a9ccd0df7ced33855c6a3853f0f41522db70ba15d", "f73502333a3c52fabda43f931d2a742a828ecbb6ce36df234314c2a1eef9cb2c"},
+                "operations.py": {"820b2f4ef9d8ee3e96b59e7c370eb7c98ba8674d6cba394cc741c3e0cf018d6b",
+                    "6668c559fee3d455941b9418c4f9ebe72b7adf3cea9b8c594a302a6649110a19",
+                    "499b7b0a20c501045d87db69ed648ed81b4e6851b564146f2afb225f7c435625",
+                    "9e3dea313eafd5810a0d6d9da789041732d0a7075c418f184b2d488dae1b5ccd",
+                    "220c53fef6c44f5866cfb749a98e7efbf0454cdbef4290cda1f83c3b16687e97",
+                    "890cee7dad695184d7c7fbc1e109830f33634dcf33bf9795ab7300df202cbbfd",
+                    "4668e02b83edd676d817a08e2eefd800dbe793f6093d22cfe5d65286841272dd"},
                 "maintain.py": {
+                    "306cb115bc6aece1992132b190e348b1c1dcb89fd2e13ea0e437d8b769dd9837",
+                    "b63ea0bb32f18652be2bfd73201cc01f82fa6417b447a38dbf3e20a14133fce5",
+                    "eb66a57f8aca5a124b7cdbcb70f76b84e454ecfa94c876592c2fd22860aa10a0",
+                    "71db82f199fd2b21b9024b151cbf9b7a2010be514ea22c3eb18d1892fbcb0ebe",
+                    "315b5f8907adaf6db84d946a009f1ce2d91a7f0a098fbef5dd608e866fc92129",
+                    "648d71c939f868670a7d613c5722f6aff27ed04085586c87a776d31ac6ee88b0",
+                    "b63ea0bb32f18652be2bfd73201cc01f82fa6417b447a38dbf3e20a14133fce5",
                     "a8b2e1c7dd3d636bad4c4434a82a6863e0d002ff4f3ba9ff8d4a430a580086ce",
                     "35765f8ea768e47d73ef78b15a53725026851d05c30bd736f084cd26d51d690c",
                     "24ce82adfa5db609700b9180f235359cef1af76c9d99db6a7763011536da2907",
@@ -477,17 +517,39 @@ def setup_maintenance(harness, source, *, online=False):
                     "56497b92162da21ff1d985eb104bfa42a48e52e7863c7773b123df0dbbee726c",
                 },
                 "offline/operations.md": {
-                    "16145b5108efe7f23a54407d9bbdfeb7cf7e3838a22df5bda8501bbf0d186ce9",
+                    "cc33163aabe6e8d7dfd0ad4f4e0aa40eff4eda35707e516954858af9e83e824d",
+                    "d0b17a262dc3b37cc3903406d84e30db555928864910b68782e9d80b2be691bc",
+                    "6ab997b7ecc378944d20136b53e90e055913f5d06a52c05e0ae466259a54fba1",
+                    "611e6a57836cd572609db144c8919995cfe8a3b50f4048e40f03d17ddb483466",
+                    "8241c6e3e2b491c6078522f9b7aa14f83c2fa1fd338bf6615cebb0670bda9b87",
+                    "2f8439d5a578dcdd83fb456d446f64a9df442b964a66afd36eca5ddb54eda6da",
                     "38e71052fe8ec2ddf3644799129814bb28f0db6d39e3f230b1df0e95d1eca769",
+                    "16145b5108efe7f23a54407d9bbdfeb7cf7e3838a22df5bda8501bbf0d186ce9",
                 },
                 "offline/check.py": {
+                    "2466b75f05f2781b722efa01dbb5349c4f4e085977dc95727b5b65d48ac1986b",
+                    "2466b75f05f2781b722efa01dbb5349c4f4e085977dc95727b5b65d48ac1986b",
                     "368ddb3cd5ddd6c80ee3cf523227f3f7c06f6cc486f7cf4d97bd7c516cade9b3",
                 },
             }
-            if sha256(current).hexdigest() not in bundled_digests.get(name, ()):
+            if sha256(path.read_bytes()).hexdigest() not in bundled_digests.get(name, ()):
                 preserved.append(name)
                 continue
-        created[path] = contents
+        created[path] = (question_guide if name == OFFLINE_QUESTION_GUIDE else bundle / name).read_bytes()
+    if research_policy is not None:
+        profile_path = directory / "research.json"
+        if profile_path.is_symlink() or set(preserved) & {"research.py", "operations.py", "maintain.py"}:
+            raise ProjectError("Research requires trusted, unmodified maintenance entry points.")
+        try:
+            profiles = json.loads(Path(research_policy).read_text(encoding="utf-8"))
+            validate_profiles(root, profiles)
+            previous = json.loads(profile_path.read_text()) if profile_path.exists() else {}
+            if any(profiles.get(k) != v for k, v in previous.items()):
+                raise ProjectError("Review the existing research policy before replacing it.")
+        except (ValueError, KeyError, TypeError, OSError) as error:
+            raise ProjectError(f"Invalid research profile: {error}") from error
+        if previous != profiles:
+            created[profile_path] = (json.dumps(profiles, indent=2)+"\n").encode()
     ignore_text = ignore.read_text(encoding="utf-8") if ignore.exists() else ""
     missing_ignore = [rule for rule in (*LOCAL_SETUP_IGNORE, BACKUP_IGNORE, BACKUP_LOCK_IGNORE)
                       if rule not in ignore_text.splitlines()]
@@ -761,6 +823,7 @@ def main(argv=None):
     commands.add_parser("list")
     setup_parser = commands.add_parser("setup-maintenance", help="Maintenance portals to be used independently for project delivery")
     setup_parser.add_argument("path")
+    setup_parser.add_argument("--research-policy", type=Path, help="Enable trusted research profiles from JSON")
     setup_parser.add_argument("--online", action="store_true", help="Register and enable online maintenance for this checkout")
     maintenance_check = commands.add_parser("maintenance", help="Increased acceptance and inspection items and updated central maintenance index")
     maintenance_check.add_argument("path")
@@ -848,7 +911,7 @@ def main(argv=None):
             return 0 if result["passed"] else 1
         harness = load_harness(args.harness_root)
         if args.action == "setup-maintenance":
-            result = setup_maintenance(harness, args.path, online=args.online)
+            result = setup_maintenance(harness, args.path, online=args.online, research_policy=args.research_policy)
             print(json.dumps(result, ensure_ascii=False, indent=2))
             return 0
         if args.action == "maintenance":

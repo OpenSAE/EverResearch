@@ -10,11 +10,11 @@ Use this guide when `.everresearch/mode.toml` sets `enabled = false`. Work from 
 
 ## Choose the skill from the request
 
-Before answering a human question, use the [eight-dimension answering guide](question-answering.md). When the question names a project, ground the answer in that project.
+Before answering a human question, use the [eight-dimension answering guide](question-answering.md).
 
 Before starting a task in the table, open the named skill if available. Use the skill supplied by your agent, open `.agents/skills/<skill>/SKILL.md` when present in the project, or run `rh guide skill <skill>` and read the file it prints. A local EverResearch source checkout also has the skills under its own `.agents/skills/` directory. These are local lookups and work without changing the project’s maintenance mode.
 
-If no copy of a skill is available, continue local project work using the linked section and the project README. For a request that needs the named skill itself, report the missing skill. For a GitHub or Hugging Face publication or a marketplace submission through EverResearch, read the named skill before any remote write.
+Use the same mandatory begin, read, write, run and finish operations described in AGENTS.md. For a missing local skill, begin loads this bundled offline guide as the local procedure. A missing guide blocks access. Use maintain-base to list available tasks. For a request that needs the named skill itself, report the missing skill. For a GitHub or Hugging Face publication or a marketplace submission through EverResearch, read the named skill before any remote write.
 
 | When the user asks to… | Read first | Where to continue in a standalone copy |
 | --- | --- | --- |
@@ -26,7 +26,7 @@ If no copy of a skill is available, continue local project work using the linked
 | Add, remove, or change a reusable configuration option, default, or preset | `maintain-conf` | [Configuration](#conf) |
 | Run, resume, reproduce, or inspect an experiment using the available tasks and settings | `maintain-experiment` | [Experiments](#experiment) |
 | Review, debug, or refactor code and trace the affected callers | `maintain-code` | [Read, investigate, and plan](#read) |
-| Write a reusable helper or plot, add a regression test, or update docs or assets | `maintain-optional` | [Tests and scripts](#tests-scripts), [documentation](#doc), or [assets](#assets) |
+| Write a reusable helper or plot, deliver a project file for download, add a regression test, or update docs or assets | `maintain-optional` | [Tests and scripts](#tests-scripts), [project downloads](#deliver-project-files), [documentation](#doc), or [assets](#assets) |
 | Try an idea once or create a disposable script, plot, or note | `maintain-tmp` | [Temporary work](#tmp) |
 | Compare with GitHub, push, open a PR, publish a release or tag, or update a GitHub deployment | `maintain-github` | [GitHub publishing](#publishing) |
 | Get data or weights from Hugging Face, publish a Hub dataset, or check or update a Space | `maintain-huggingface` | Use the README for local data preparation. Use the skill for Hub operations |
@@ -42,6 +42,14 @@ Find the normal command and its inputs in the README. Follow it through its conf
 Identify the user's desired input and result, then choose the relevant sections below. Use existing options for existing behavior, change the responsible component for changes to its behavior, and add a named component when the behavior has independent inputs, outputs, or callers. Trace remaining callers before removing a feature.
 
 Use the established top-level directories and existing authorized locations. Confirm working directories and output paths before writing. Workflow setup or changes to the whole structure require explicit authorization. Preserve existing experiments, data, and user edits. After changing paths or output locations, review the paths and, when authorized, run `python -IS .everresearch/maintain.py check` from the project root.
+
+<a id="deliver-project-files"></a>
+
+## Deliver project files for download
+
+Link directly to a suitable existing project file using its absolute path. Before creating an export, copy, or download bundle, confirm the project root and resolve the destination, including any symbolic links in the path. Use the responsible `scripts/` directory if it accepts the file type. Use the relevant `assets/` directory otherwise, including for bundles of existing run files. Reserve the designated experiment directory for files written by the run itself. Use an external destination only when the user explicitly requests it. Verify that each delivery link opens the requested file at the checked path.
+
+When a delivery creates an asset group, add its `README.md` with the contents and source files.
 
 <a id="read"></a>
 
@@ -119,6 +127,8 @@ Identify the dataset, version, required files, and directory structure from the 
 
 ## Keep reusable resources and caches
 
+Use `assets/history/<project-name>/` for all historical material. Each directory is an independent project with its own entry points, components, configuration, environment guide and experiment records. Apply the same acceptance procedure as for a current project. Parent checks include historical projects and identify failures by their relative paths. An optional `assets/history/README.md` indexes the projects.
+
 Identify the consumers, useful lifetime, and regeneration method. Keep extraction and index files that accompany raw data with the shared data root. Use named assets for project-owned prepared inputs, fixed question sets, cached answers or annotations, stable demonstrations, and frozen resources. Keep client caches at their configured locations. Use `assets/<type>/<resource>/files/` for named resources and `scripts/` within that resource for dedicated helpers. Document consumers, source, version, and updates in its README. Check compatibility through the real consumer before replacing an existing resource. Keep individual run results under their corresponding experiment.
 
 <a id="third-party"></a>
@@ -132,3 +142,15 @@ Identify the declared dependency, upstream version, and actual imports. Use the 
 ## Update documentation and navigation
 
 Follow the intended reader from README or `doc/README.md` to the relevant configuration, command, or result. Keep commands, links, and examples aligned with the current implementation. Update the topic page and the navigation people use to find it. Check the path and any example that changed.
+
+## Environment, backups and recovery
+
+For actual research runs, include `maintain-env` with `maintain-experiment` and any editing owner. Read the local environment and run instructions. Precheck the actual runtime. Register each exact command. Use independent destinations and preserve user changes and previous attempts. The launcher saves prior bytes before replacement. Check the write receipt and read back changes. Monitor the foreground process until exit, use `progress ID` for its current state or `stop ID` to request authorized cancellation. Review outputs and finish each registration including failures. Re-register when scope changes. Verify actual interpreter, dependencies, device, input identity, writable storage and cache validity. Keep shared dependencies intact. Capture versions before authorized changes and verify restoration. Recheck on resume.
+
+### Authorized research profiles
+
+Use a read-only registration with `maintain-env maintain-experiment` to discover approved profiles. Where enabled, register the complete literal `OUTPUT=tmp/study_runs/<new_name> PROFILE=<name> <bound_python> -B <project_script.py> <arguments>` as one command. The program receives OUTPUT. Confirm component and input identities before each attempt. Reserve study_runs and restored_runs for the launcher. Inspect the reported ARCHIVED directory with `verify ID ARCHIVE`. To recover a checkpoint, use a fresh registration with both skills, purpose, verification and `--restore ARCHIVE`, then `restore ID`. Inspect `tmp/restored_runs/ID` and finish. Resume only through a newly registered command with fresh output. Keep failed attempts.
+
+## Register a result group
+
+For an authorized finished run with a stable run_id, register both maintain-env and maintain-experiment. Declare `--group RUN NAME` and repeat `--member reports/figure_1.pdf` for existing files. To add a new file use `--member reports/figure_1.pdf=tmp/study_runs/render/figure_1.pdf` with a verified exit receipt. Use `append ID` once, read the group record in RUN/metadata/output_groups/NAME.json, check digests and finish. Keep the original manifest and earlier files intact. Declare separate groups for later analyses.

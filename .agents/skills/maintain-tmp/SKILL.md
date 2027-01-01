@@ -13,6 +13,14 @@ Provide a centralized location for a one-time check, a trial script and a tempor
 
 The skills' own work materials are kept in accordance with the skills catalogue.
 
+## Choose where the work should live
+
+| Situation | Follow | Verify |
+| --- | --- | --- |
+| An existing project command or reusable tool can do the work | [Select the working location](#select-temporary-directory) | Use the existing entry point and its output location. |
+| A one-time operation needs its own working files | [Select the temporary directory](#select-temporary-directory) and [close the work](#after-run-processing) | Keep files together in the project temporary directory and determine what still needs to be kept. |
+| A project command, published output, or reader depends on temporary files | [Trace the temporary dependency](#the-temporary-catalogue-became-a-dependency-on-the-public-entry-point) | Verify the affected public reader and rebuild path before cleanup. |
+
 ## Check project maintenance before editing
 
 Before applying EverResearch rules to project edits, check the project's maintenance status with

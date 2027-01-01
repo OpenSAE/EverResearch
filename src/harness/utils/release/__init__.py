@@ -29,6 +29,7 @@ SKILLS = {
     "maintain-code": ("check_dependencies.py", "references/*.md"),
     "maintain-conf": (),
     "maintain-dataset": ("references/*.md",),
+    "maintain-env": (),
     "maintain-experiment": ("references/*.md",),
     "maintain-github": ("references/*.md", "scripts/publish.py"),
     "maintain-huggingface": ("scripts/download_assets.py",),

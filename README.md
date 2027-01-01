@@ -5,7 +5,7 @@
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 [![PyPI](https://img.shields.io/pypi/v/ever-research?label=PyPI&logo=python&logoColor=white)](https://pypi.org/project/ever-research/)
 [![Agent Skills](https://img.shields.io/badge/Agent%20Skills-Compatible-blue)](plugins/agent-plugin/)
-[![Skills.sh](https://img.shields.io/badge/Skills.sh-15%20skills-171717?logo=vercel&logoColor=white)](https://skills.sh/opensae/everresearch)
+[![Skills.sh](https://img.shields.io/badge/Skills.sh-16%20skills-171717?logo=vercel&logoColor=white)](https://skills.sh/opensae/everresearch)
 [![Checks](https://github.com/OpenSAE/EverResearch/actions/workflows/install-smoke.yml/badge.svg)](https://github.com/OpenSAE/EverResearch/actions/workflows/install-smoke.yml)
 [![npm installer](https://img.shields.io/badge/npm-Installer-CB3837?logo=npm&logoColor=white)](plugins/installer/)
 
@@ -30,7 +30,7 @@ Spend less time managing research and more time making discoveries.
 - **Cross-agent compatibility.** Use the same research workflows across Codex, Claude, Cursor, Gemini, DeepSeek, and other supported agents.
 - **Local and flexible.** Work with your existing repositories, environments, and computing resources, with both online and standalone offline maintenance.
 
-**15 research skills · 9 agent integrations · 20 tested research project templates**
+**16 research skills · 9 agent integrations · 20 tested research project templates**
 
 <a id="install"></a>
 
@@ -52,7 +52,7 @@ Spend less time managing research and more time making discoveries.
 **Terminal.** Install the published wheel from GitHub Releases with Python 3.11–3.13.
 
 ```bash
-uv tool install --upgrade https://github.com/OpenSAE/EverResearch/releases/download/v0.3.2/ever_research-0.3.2-py3-none-any.whl
+uv tool install --upgrade https://github.com/OpenSAE/EverResearch/releases/download/v0.4.0/ever_research-0.4.0-py3-none-any.whl
 rh --version
 rh doctor
 ```
@@ -78,6 +78,10 @@ To connect a checkout online, run `rh projects setup-maintenance ./MyProject --o
 Structure checks in a Git checkout cover tracked and new non-ignored files. Use the project's result
 reader for its native outputs, or `rh projects experiment check ./MyProject` for EverResearch-format runs.
 Run the project's original commands after reorganizing it.
+
+## Upgrading to 0.4.0
+
+Run `rh projects setup-maintenance <path>` to refresh an existing project. Check the reported mode and any preserved files. Agents use the project launcher to register operations, review historical outputs and verify changes. For host enforcement configure `rh guard` in a dedicated agent environment. Supervised research on Linux requires Landlock ABI 3 or newer and an approved research policy. See [operations and recovery](src/harness/projects/operations.md).
 
 ## Features
 
@@ -135,6 +139,7 @@ The [`maintain-project`](.agents/skills/maintain-project/SKILL.md) skill coordin
 | [`maintain-model`](.agents/skills/maintain-model/SKILL.md) | Model implementations, variants, and weights |
 | [`maintain-task`](.agents/skills/maintain-task/SKILL.md) | Training, evaluation, and scientific tasks |
 | [`maintain-conf`](.agents/skills/maintain-conf/SKILL.md) | Configurations and experiment parameters |
+| [`maintain-env`](.agents/skills/maintain-env/SKILL.md) | Approved research environments, inputs and recovery |
 | [`maintain-experiment`](.agents/skills/maintain-experiment/SKILL.md) | Experiment execution, records, and results |
 | [`maintain-base`](.agents/skills/maintain-base/SKILL.md) | Shared code, resources, and execution workflows |
 | [`maintain-code`](.agents/skills/maintain-code/SKILL.md) | Code dependencies and reusable implementations |

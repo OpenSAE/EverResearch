@@ -13,6 +13,15 @@ Trace a research project's real entry points, fix confirmed problems in the resp
 
 Use for code review, bug fixes, refactors, shared implementation, and source placement. Start from the user's request and the project's documented commands. Use `maintain-project` for whole-project coordination and `maintain-optional` for standalone scripts, tests, and documentation.
 
+For a source explanation or risk assessment, register read-only access and trace actual calls without invoking the project. Include a concrete regression case that exposes the suspected failure and the observable expected result. Keep proposed tests separate from executed tests.
+
+## Choose the review procedure
+
+| Requested outcome | Follow | Verify |
+| --- | --- | --- |
+| Review behavior or decide whether a code change is needed | [Code review](references/code-review.md) | Trace affected callers and describe the observed gap, evidence, and trade-offs. |
+| Move or consolidate implementation, repair layout, or check downstream compatibility | [Code placement](references/code-placement.md) | Trace ownership and supported callers. Use `rh projects project check --json <project-root>` for layout changes. |
+
 ## Check project maintenance before editing
 
 Before applying EverResearch rules to project edits, check the project's maintenance status with
@@ -33,7 +42,7 @@ status cannot be verified, explain the gap and resolve it before applying EverRe
 3. Core code in `base/`, `datasets/`, `models/`, and `tasks/` can depend on other core components, the Python standard library, and installed dependencies. Keep project runtime dependencies within the core. Core components may write run outputs to `experiment/`.
 4. Follow `report_before_fix`, which is on by default. Before an authorized repair, summarize the observed problem, its cause, and the proposed change. Make the smallest change that fixes the actual caller, and verify it through the project's normal entry point. Record the changed paths, observed result, and any check that could not run.
 
-## Read details when needed
 
-- [Code review](references/code-review.md) covers functional gaps, evidence, trade-offs, and reporting. Read it for a functional review or when judging whether a change is needed.
-- [Code placement](references/code-placement.md) covers ownership, directory limits, duplicate logic, compatibility, and result paths. Read it for a move, consolidation, layout repair, or downstream compatibility check. Use `rh projects project check --json <project-root>` for layout changes.
+## Environment and recovery responsibilities
+
+Before replacing existing work preserve recoverable original bytes including uncommitted edits. Verify the backup digest and the resulting diff. Keep recovery artifacts outside the source tree. Use maintain-env for dependency changes.

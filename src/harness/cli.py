@@ -25,6 +25,10 @@ def main(argv=None):
         from .distribution import main as distribution_main
 
         return distribution_main(arguments[0], arguments[1:])
+    if arguments[:1] == ["guard"]:
+        from .projects.guard import main as guard_main
+
+        return guard_main(arguments[1:])
     if arguments[:1] == ["mcp"]:
         from .mcp import main as mcp_main
 
@@ -39,6 +43,7 @@ Usage: rh <command> [options]
   doctor    Verify the local installation and bundled resources.
   guide     Open the project agreement, example, or a shared skill.
   skills    Install or remove project-local agent skills.
+  guard     Generate or apply a dedicated project tool policy.
   mcp       Serve read-only project checks over MCP.
 
 Start with: rh projects project check <project-path>
